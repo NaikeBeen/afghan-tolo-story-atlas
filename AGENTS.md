@@ -44,3 +44,4 @@ use the editor.
 - Use the shared `LeaderPortrait` presentation for missing leadership photos. Why: Home, About and Team must show the same neutral person illustration.
 
 - Keep the homepage medicine showcase in `MedicineShowcase`, read products through the catalog API, and keep category/selected product in URL state. Why: browsing is shareable and independent of presentation.
+- Key showcase cards by product slug and animate their CSS perspective positions, respecting reduced motion. Why: actual cards slide between positions rather than swapping content in fixed slots.

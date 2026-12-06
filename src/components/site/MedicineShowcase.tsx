@@ -53,32 +53,36 @@ export function MedicineShowcase() {
         </div>
         {active ? (
           <div className="mt-8 overflow-hidden rounded-3xl border border-ink-foreground/10 bg-linear-to-br from-ink via-ink to-primary/20">
-            <div className="relative flex min-h-96 items-center justify-center overflow-hidden px-4 py-10 sm:min-h-[28rem]" role="group" aria-label={tr(ui.showcase.browse)}>
-              <div className="pointer-events-none absolute bottom-8 h-24 w-2/3 rounded-full bg-brand/15 blur-3xl" />
-              {[-1, 0, 1].map((offset) => {
-                if (list.length === 1 && offset !== 0) return null;
-                if (list.length === 2 && offset === -1) return null;
-                const product = list[(index + offset + list.length) % list.length];
-                if (!product) return null;
+            <div className="medicine-stage relative flex items-center justify-center" role="group" aria-label={tr(ui.showcase.browse)}>
+              <div className="medicine-stage-halo" aria-hidden="true" />
+              <div className="medicine-stage-floor" aria-hidden="true" />
+              {list.map((product, productIndex) => {
+                const forward = (productIndex - index + list.length) % list.length;
+                const offset = forward > list.length / 2 ? forward - list.length : forward;
+                const position = offset === 0 ? "active" : offset === -1 ? "previous" : offset === 1 ? "next" : offset < 0 ? "off-left" : "off-right";
+                const visible = Math.abs(offset) <= 1;
                 const productCategory = getCategory(product.category);
                 return (
-                  <button key={offset} type="button" onClick={() => select(product.slug)} aria-label={`${tr(ui.showcase.select)}: ${product.name}`} aria-pressed={offset === 0}
-                    className={cn("absolute w-56 overflow-hidden rounded-3xl border bg-ink text-start shadow-lift transition-[transform,opacity,border-color] duration-500 motion-reduce:transition-none sm:w-64", offset === 0 ? "z-20 border-brand ring-1 ring-brand/40" : "z-10 border-ink-foreground/20 opacity-60 hover:opacity-90", offset === -1 && "-translate-x-[78%] scale-85 -rotate-8 sm:-translate-x-[100%]", offset === 1 && "translate-x-[78%] scale-85 rotate-8 sm:translate-x-[100%]")}>
+                  <button key={product.slug} type="button" onClick={() => select(product.slug)} aria-label={`${tr(ui.showcase.select)}: ${product.name}`} aria-pressed={offset === 0} aria-hidden={!visible} tabIndex={visible ? 0 : -1} data-position={position}
+                    className="medicine-slide absolute rounded-3xl text-start focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+                    <div className="medicine-slide-surface overflow-hidden rounded-3xl border bg-ink">
                     <ProductImage product={product} className="aspect-4/3" />
                     <div className="p-5">
                       <p className="text-xs font-semibold text-brand">{productCategory && tr(productCategory.name)}</p>
                       <p className="mt-2 text-lg font-bold text-ink-foreground" dir="ltr">{product.name}</p>
                       <p className="mt-2 truncate text-xs text-ink-muted">{tr(product.formLabel)}</p>
                     </div>
+                    </div>
                   </button>
                 );
               })}
             </div>
             <div className="grid gap-6 border-t border-ink-foreground/10 p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center sm:p-8">
-              <div aria-live="polite" aria-atomic="true">
+              <div aria-live="polite" aria-atomic="true"><div key={active.slug} className="medicine-slide-caption">
                 <p className="text-sm font-semibold text-brand">{category && tr(category.name)} · {tr(active.formLabel)}</p>
                 <h3 className="mt-2 text-2xl font-semibold text-ink-foreground sm:text-3xl" dir="ltr">{active.name}</h3>
                 {maker && <p className="mt-2 text-sm text-ink-muted" dir="ltr">{maker.name}</p>}
+              </div>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <button type="button" disabled={list.length < 2} onClick={() => step(-1)} aria-label={tr(ui.showcase.previous)} className="flex size-12 items-center justify-center rounded-full border border-ink-foreground/20 bg-ink-foreground/5 hover:border-brand disabled:opacity-40"><ArrowLeft className="size-5 rtl:rotate-180" aria-hidden="true" /></button>
