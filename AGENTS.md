@@ -42,3 +42,5 @@ use the editor.
 - Prepare new catalog photos with `scripts/prepare-product-photo.py` and the shared local studio backdrop; keep source photos unchanged. Why: background removal and reflections preserve package labels and ship on Vercel without runtime generation.
 
 - Use the shared `LeaderPortrait` presentation for missing leadership photos. Why: Home, About and Team must show the same neutral person illustration.
+
+- Keep the homepage medicine showcase in `MedicineShowcase`, read products through the catalog API, and keep category/selected product in URL state. Why: browsing is shareable and independent of presentation.

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams, type SearchSchemaInput } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck, CheckCircle2 } from "lucide-react";
 import type { CSSProperties } from "react";
 import farmameropen from "@/assets/farmameropen-studio.jpg";
@@ -6,6 +6,7 @@ import losartan from "@/assets/losartan-studio.jpg";
 import rameZithro from "@/assets/rame-zithro-studio.jpg";
 import { Counter } from "@/components/site/Counter";
 import { Icon } from "@/components/site/icons";
+import { MedicineShowcase, showcaseProductsQuery } from "@/components/site/MedicineShowcase";
 import { ProductCard } from "@/components/site/ProductCard";
 import { Reveal } from "@/components/site/Reveal";
 import { CtaBand, LeaderMessage, SectionHeading } from "@/components/site/Sections";
@@ -16,6 +17,14 @@ import { productCount, ui } from "@/data/ui";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: { medicineCategory?: string; medicine?: string } & SearchSchemaInput) => ({
+    medicineCategory: typeof search["medicineCategory"] === "string" ? search["medicineCategory"] : "",
+    medicine: typeof search["medicine"] === "string" ? search["medicine"] : "",
+  }),
+  search: { middlewares: [stripSearchParams({ medicineCategory: "", medicine: "" })] },
+  loader: ({ context }) => context.queryClient.ensureQueryData(showcaseProductsQuery),
+  errorComponent: HomeLoadError,
+  notFoundComponent: HomeLoadError,
   head: () => ({
     meta: [
       { title: "Afghan Tolo Trading Company — Trusted Pharmaceutical Solutions" },
@@ -30,6 +39,11 @@ export const Route = createFileRoute("/")({
 });
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
+
+function HomeLoadError() {
+  const { tr } = useI18n();
+  return <div className="container-page py-24"><p>{tr(ui.catalog.noProducts)}</p><Link to="/products" className="btn btn-primary mt-6">{tr(ui.cta.allProducts)}</Link></div>;
+}
 
 function Hero() {
   const { tr, num } = useI18n();
@@ -165,12 +179,14 @@ function HomePage() {
         </div>
       </section>
 
+      <MedicineShowcase />
+
       <section className="container-page mt-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading eyebrow={ui.home.featEyebrow} title={ui.home.featTitle} />
           <Link to="/products" className="btn btn-outline">{tr(ui.cta.allProducts)}</Link>
         </div>
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {featured.map((p, i) => (
             <Reveal key={p.slug} delay={i * 90}>
               <ProductCard product={p} />

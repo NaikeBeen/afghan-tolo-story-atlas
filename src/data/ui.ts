@@ -90,6 +90,15 @@ export const ui = {
     ctaTitle: l("We are looking for partners across all provinces", "ما در تمام ولایات به دنبال شریک هستیم", "موږ په ټولو ولایتونو کې د شریکانو په لټه کې یو"),
     ctaText: l("Contact us for dealership opportunities, hospital supply and manufacturer cooperation.", "برای فرصت‌های نمایندگی، تأمین شفاخانه‌ها و همکاری تولیدکنندگان با ما تماس بگیرید.", "د استازولۍ فرصتونو، د روغتونونو د اکمالاتو او د تولیدوونکو د همکارۍ لپاره له موږ سره اړیکه ونیسئ."),
   },
+  showcase: {
+    eyebrow: l("Medicine showcase", "نمایش ادویه", "د درملو ننداره"),
+    title: l("Explore Afghan Tolo medicines", "ادویه افغان طلوع را ببینید", "د افغان طلوع درمل وګورئ"),
+    browse: l("Browse medicines", "مرور ادویه", "درمل وګورئ"),
+    select: l("Select medicine", "انتخاب دوا", "درمل غوره کړئ"),
+    previous: l("Previous medicine", "دوای قبلی", "مخکیني درمل"),
+    next: l("Next medicine", "دوای بعدی", "راتلونکي درمل"),
+    position: l("{n} of {total}", "{n} از {total}", "{n} له {total} څخه"),
+  },
   catalog: {
     title: l("Product catalog", "کاتالوگ محصولات", "د محصولاتو کتلاک"),
     lead: l("Search and filter the medicines Afghan Tolo imports and presents.", "ادویه‌ای را که افغان طلوع وارد و معرفی می‌کند جستجو و فیلتر کنید.", "هغه درمل ولټوئ او فلټر کړئ چې افغان طلوع یې واردوي او معرفي کوي."),
