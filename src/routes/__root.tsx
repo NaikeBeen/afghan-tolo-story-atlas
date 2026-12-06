@@ -12,6 +12,27 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Toaster } from "@/components/ui/sonner";
+import { CompareBar } from "@/components/site/CompareBar";
+import { Footer } from "@/components/site/Footer";
+import { Header } from "@/components/site/Header";
+import { CompareProvider } from "@/lib/compare";
+import { LanguageProvider } from "@/lib/i18n";
+
+// Runs before paint so the saved theme and text direction apply without a flash.
+const bootScript = `try{var d=document.documentElement,t=localStorage.getItem("at-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))d.classList.add("dark");var l=localStorage.getItem("at-lang");if(l==="fa"||l==="ps"){d.lang=l;d.dir="rtl"}}catch(e){}`;
+
+const organizationLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Afghan Tolo Trading Company",
+  alternateName: "شرکت تجارتی افغان طلوع",
+  foundingDate: "2004",
+  url: "https://afghantolo.com",
+  email: "info@afghantolo.com",
+  telephone: "+93777281567",
+  address: { "@type": "PostalAddress", addressLocality: "Kabul", addressCountry: "AF" },
+});
 
 function NotFoundComponent() {
   return (
@@ -81,21 +102,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Afghan Tolo Trading Company" },
+      { name: "description", content: "Afghan Tolo Trading Company imports and exports medicines and medical equipment in Afghanistan. Established 2004." },
+      { name: "author", content: "Afghan Tolo Trading Company" },
+      { property: "og:title", content: "Afghan Tolo Trading Company" },
+      { property: "og:description", content: "Afghan Tolo Trading Company imports and exports medicines and medical equipment in Afghanistan. Established 2004." },
+      { property: "og:site_name", content: "Afghan Tolo Trading Company" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
+    scripts: [{ type: "application/ld+json", children: organizationLd }],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
@@ -106,9 +128,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body>
         {children}
@@ -124,7 +147,20 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <LanguageProvider>
+        <CompareProvider>
+          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-ink-foreground">
+            Skip to content
+          </a>
+          <Header />
+          <main id="main">
+            <Outlet />
+          </main>
+          <Footer />
+          <CompareBar />
+          <Toaster position="top-center" />
+        </CompareProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

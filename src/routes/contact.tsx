@@ -1,0 +1,199 @@
+import { useMutation } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { CheckCircle2, Globe, Loader2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { PageHero } from "@/components/site/Sections";
+import { products } from "@/data/catalog";
+import { company } from "@/data/company";
+import type { L } from "@/data/types";
+import { ui } from "@/data/ui";
+import { submitContact } from "@/lib/contact.functions";
+import { contactSchema, INQUIRY_TYPES } from "@/lib/contact.schema";
+import { useI18n } from "@/lib/i18n";
+
+type InquiryType = (typeof INQUIRY_TYPES)[number];
+const isInquiryType = (v: unknown): v is InquiryType => INQUIRY_TYPES.some((t) => t === v);
+
+export const Route = createFileRoute("/contact")({
+  validateSearch: (search: Record<string, unknown>): { type?: string; product?: string } => ({
+    ...(typeof search["type"] === "string" ? { type: search["type"] } : {}),
+    ...(typeof search["product"] === "string" ? { product: search["product"] } : {}),
+  }),
+  head: () => ({
+    meta: [
+      { title: "Contact Us — Afghan Tolo Trading Company" },
+      { name: "description", content: "Contact Afghan Tolo Trading Company in Kabul for product inquiries, wholesale supply, dealership and manufacturer partnerships. Phone and WhatsApp: +93 777 281 567." },
+      { property: "og:title", content: "Contact Afghan Tolo Trading Company" },
+      { property: "og:description", content: "Product inquiries, wholesale supply, dealership and manufacturer partnerships." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: ContactPage,
+});
+
+const fieldClass =
+  "mt-2 w-full rounded-2xl border border-input bg-background px-4 py-3 text-base outline-hidden transition-colors placeholder:text-muted-foreground focus:border-brand aria-invalid:border-destructive";
+
+function ContactPage() {
+  const { tr, lang } = useI18n();
+  const search = Route.useSearch();
+  const product = products.find((p) => p.slug === search.product);
+  const send = useServerFn(submitContact);
+
+  const [form, setForm] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    organization: "",
+    inquiryType: (isInquiryType(search.type) ? search.type : "general") as InquiryType,
+    subject: product ? product.name : "",
+    message: "",
+    website: "",
+  });
+  const [errors, setErrors] = useState<Partial<Record<"fullName" | "email" | "subject" | "message", L>>>({});
+  const [done, setDone] = useState(false);
+
+  const mutation = useMutation({
+    mutationFn: send,
+    onSuccess: (result) => {
+      if (result.ok) setDone(true);
+    },
+  });
+  const failed = mutation.isError || mutation.data?.ok === false;
+
+  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const input = { ...form, productSlug: product?.slug ?? "", locale: lang };
+    const parsed = contactSchema.safeParse(input);
+    if (!parsed.success) {
+      const bad = new Set(parsed.error.issues.map((i) => String(i.path[0])));
+      setErrors({
+        ...(bad.has("fullName") ? { fullName: ui.contact.errName } : {}),
+        ...(bad.has("email") ? { email: ui.contact.errEmail } : {}),
+        ...(bad.has("subject") ? { subject: ui.contact.errSubject } : {}),
+        ...(bad.has("message") ? { message: ui.contact.errMessage } : {}),
+      });
+      return;
+    }
+    setErrors({});
+    mutation.mutate({ data: parsed.data });
+  };
+
+  const details = [
+    { icon: Phone, label: ui.contact.phone, value: company.phone, href: company.phoneHref, ltr: true },
+    { icon: MessageCircle, label: ui.contact.whatsapp, value: company.phone, href: company.whatsappHref, ltr: true },
+    { icon: Mail, label: ui.contact.email, value: company.email, href: `mailto:${company.email}`, ltr: true },
+    { icon: Globe, label: ui.contact.website, value: company.website, href: `https://${company.website}`, ltr: true },
+    { icon: MapPin, label: ui.contact.address, value: tr(company.address), ltr: false },
+  ];
+
+  const err = (key: keyof typeof errors) => {
+    const e = errors[key];
+    return e ? <p id={`${key}-error`} role="alert" className="mt-1.5 text-sm font-medium text-destructive">{tr(e)}</p> : null;
+  };
+
+  return (
+    <>
+      <PageHero eyebrow={ui.contact.eyebrow} title={ui.contact.title} lead={ui.contact.lead} />
+      <section className="container-page mt-16 grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="space-y-4">
+          {details.map((d) => {
+            const body = (
+              <>
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-accent-foreground">
+                  <d.icon className="size-6" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-bold tracking-wider text-muted-foreground uppercase">{tr(d.label)}</span>
+                  <span className="mt-0.5 block truncate text-lg font-semibold text-heading" {...(d.ltr ? { dir: "ltr" } : {})}>{d.value}</span>
+                </span>
+              </>
+            );
+            const cls = "flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-soft";
+            return d.href ? (
+              <a key={d.label.en} href={d.href} {...(d.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} className={`${cls} card-lift`}>{body}</a>
+            ) : (
+              <div key={d.label.en} className={cls}>{body}</div>
+            );
+          })}
+        </div>
+
+        <div className="rounded-[2rem] border bg-card p-6 shadow-soft md:p-10">
+          {done ? (
+            <div className="flex flex-col items-center py-12 text-center" role="status">
+              <CheckCircle2 className="size-16 text-brand" aria-hidden="true" />
+              <h2 className="mt-6 text-3xl font-semibold">{tr(ui.contact.successTitle)}</h2>
+              <button
+                type="button"
+                className="btn btn-outline mt-8"
+                onClick={() => {
+                  setDone(false);
+                  mutation.reset();
+                  setForm((f) => ({ ...f, subject: "", message: "" }));
+                }}
+              >
+                {tr(ui.contact.another)}
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={onSubmit} noValidate>
+              <h2 className="text-3xl font-semibold">{tr(ui.contact.formTitle)}</h2>
+              <div className="mt-8 grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="fullName" className="text-sm font-semibold text-heading">{tr(ui.contact.fullName)}</label>
+                  <input id="fullName" autoComplete="name" value={form.fullName} onChange={set("fullName")} aria-invalid={!!errors.fullName} aria-describedby="fullName-error" className={fieldClass} />
+                  {err("fullName")}
+                </div>
+                <div>
+                  <label htmlFor="email" className="text-sm font-semibold text-heading">{tr(ui.contact.email)}</label>
+                  <input id="email" type="email" autoComplete="email" dir="ltr" value={form.email} onChange={set("email")} aria-invalid={!!errors.email} aria-describedby="email-error" className={fieldClass} />
+                  {err("email")}
+                </div>
+                <div>
+                  <label htmlFor="phone" className="text-sm font-semibold text-heading">{tr(ui.contact.phone)} <span className="font-normal text-muted-foreground">({tr(ui.contact.optional)})</span></label>
+                  <input id="phone" type="tel" autoComplete="tel" dir="ltr" value={form.phone} onChange={set("phone")} className={fieldClass} />
+                </div>
+                <div>
+                  <label htmlFor="organization" className="text-sm font-semibold text-heading">{tr(ui.contact.organization)} <span className="font-normal text-muted-foreground">({tr(ui.contact.optional)})</span></label>
+                  <input id="organization" autoComplete="organization" value={form.organization} onChange={set("organization")} className={fieldClass} />
+                </div>
+                <div>
+                  <label htmlFor="inquiryType" className="text-sm font-semibold text-heading">{tr(ui.contact.inquiryType)}</label>
+                  <select id="inquiryType" value={form.inquiryType} onChange={(e) => setForm((f) => ({ ...f, inquiryType: isInquiryType(e.target.value) ? e.target.value : "general" }))} className={fieldClass}>
+                    {INQUIRY_TYPES.map((t) => (
+                      <option key={t} value={t}>{tr(ui.contact.types[t])}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="subject" className="text-sm font-semibold text-heading">{tr(ui.contact.subject)}</label>
+                  <input id="subject" value={form.subject} onChange={set("subject")} aria-invalid={!!errors.subject} aria-describedby="subject-error" className={fieldClass} />
+                  {err("subject")}
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="message" className="text-sm font-semibold text-heading">{tr(ui.contact.message)}</label>
+                  <textarea id="message" rows={6} value={form.message} onChange={set("message")} aria-invalid={!!errors.message} aria-describedby="message-error" className={fieldClass} />
+                  {err("message")}
+                </div>
+                {/* Hidden from people; catches automated submissions. */}
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="website">Website</label>
+                  <input id="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} />
+                </div>
+              </div>
+              {failed && <p role="alert" className="mt-5 rounded-2xl bg-destructive/10 p-4 text-sm font-medium text-destructive">{tr(ui.contact.error)}</p>}
+              <button type="submit" disabled={mutation.isPending} className="btn btn-brand mt-7 w-full sm:w-auto">
+                {mutation.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+                {tr(mutation.isPending ? ui.contact.sending : ui.contact.send)}
+              </button>
+            </form>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}

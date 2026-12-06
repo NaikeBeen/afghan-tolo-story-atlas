@@ -1,0 +1,61 @@
+import { Link } from "@tanstack/react-router";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { categories } from "@/data/catalog";
+import { company } from "@/data/company";
+import { ui } from "@/data/ui";
+import { useI18n } from "@/lib/i18n";
+import { NAV } from "./Header";
+import { Logo } from "./Logo";
+
+export function Footer() {
+  const { tr, num } = useI18n();
+  const link = "text-ink-muted transition-colors hover:text-ink-foreground";
+  return (
+    <footer className="mt-24 bg-ink text-ink-foreground">
+      <div className="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+        <div>
+          <Logo className="h-16" />
+          <p className="mt-5 font-display text-xl">{tr(company.name)}</p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-muted">{tr(ui.footer.about)}</p>
+          <p className="mt-5 inline-flex rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-brand-foreground">{tr(company.tagline)}</p>
+        </div>
+        <div>
+          <h2 className="text-sm font-bold tracking-wider text-ink-foreground uppercase">{tr(ui.footer.company)}</h2>
+          <ul className="mt-5 space-y-3 text-sm">
+            {NAV.map((item) => (
+              <li key={item.to}>
+                <Link to={item.to} className={link}>{tr(item.label)}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2 className="text-sm font-bold tracking-wider text-ink-foreground uppercase">{tr(ui.footer.catalog)}</h2>
+          <ul className="mt-5 space-y-3 text-sm">
+            {categories.slice(0, 5).map((c) => (
+              <li key={c.id}>
+                <Link to="/products" search={{ category: [c.id] }} className={link}>{tr(c.name)}</Link>
+              </li>
+            ))}
+            <li><Link to="/manufacturers" className={link}>{tr(ui.nav.manufacturers)}</Link></li>
+            <li><Link to="/brands" className={link}>{tr(ui.nav.brands)}</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h2 className="text-sm font-bold tracking-wider text-ink-foreground uppercase">{tr(ui.footer.contact)}</h2>
+          <ul className="mt-5 space-y-4 text-sm">
+            <li className="flex gap-3"><MapPin className="size-5 shrink-0 text-brand" aria-hidden="true" /><span className="text-ink-muted">{tr(company.address)}</span></li>
+            <li className="flex gap-3"><Phone className="size-5 shrink-0 text-brand" aria-hidden="true" /><a href={company.phoneHref} className={link} dir="ltr">{company.phone}</a></li>
+            <li className="flex gap-3"><MessageCircle className="size-5 shrink-0 text-brand" aria-hidden="true" /><a href={company.whatsappHref} target="_blank" rel="noreferrer" className={link}>{tr(ui.contact.whatsapp)}</a></li>
+            <li className="flex gap-3"><Mail className="size-5 shrink-0 text-brand" aria-hidden="true" /><a href={`mailto:${company.email}`} className={link} dir="ltr">{company.email}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-ink-foreground/15">
+        <p className="container-page py-6 text-sm text-ink-muted">
+          © {num(new Date().getFullYear())} {tr(company.name)}. {tr(ui.footer.rights)}
+        </p>
+      </div>
+    </footer>
+  );
+}

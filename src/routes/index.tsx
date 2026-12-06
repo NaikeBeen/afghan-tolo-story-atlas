@@ -1,23 +1,227 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, BadgeCheck, CheckCircle2 } from "lucide-react";
+import type { CSSProperties } from "react";
+import farmameropen from "@/assets/farmameropen.jpg.asset.json";
+import losartan from "@/assets/losartan.jpg.asset.json";
+import rameZithro from "@/assets/rame-zithro.jpg.asset.json";
+import { Counter } from "@/components/site/Counter";
+import { Icon } from "@/components/site/icons";
+import { ProductCard } from "@/components/site/ProductCard";
+import { Reveal } from "@/components/site/Reveal";
+import { CtaBand, LeaderMessage, SectionHeading } from "@/components/site/Sections";
+import { SunRays } from "@/components/site/SunRays";
+import { categories, countries, manufacturers, products } from "@/data/catalog";
+import { about, company, leaders } from "@/data/company";
+import { productCount, ui } from "@/data/ui";
+import { useI18n } from "@/lib/i18n";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Afghan Tolo Trading Company — Trusted Pharmaceutical Solutions" },
+      { name: "description", content: "Afghan Tolo Trading Company has imported and exported medicines and medical equipment in Afghanistan since 2004. Explore our products and partner with us." },
+      { property: "og:title", content: "Afghan Tolo Trading Company — Trusted Pharmaceutical Solutions" },
+      { property: "og:description", content: "Importing and exporting medicines and medical equipment in Afghanistan since 2004." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: HomePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
+
+function Hero() {
+  const { tr, num } = useI18n();
+  const origin = [...new Set(manufacturers.map((m) => m.country))];
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <section className="relative overflow-hidden">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-full bg-linear-to-b from-surface to-background" />
+      <div className="container-page relative grid items-center gap-14 pt-12 pb-20 lg:grid-cols-[1.05fr_1fr] lg:pt-20 lg:pb-28">
+        <div>
+          <p className="eyebrow animate-rise">{tr(ui.home.eyebrow)}</p>
+          <h1 className="mt-6 animate-rise text-[2.6rem] leading-[1.08] font-semibold sm:text-6xl lg:text-[4.2rem]" style={delay(80)}>
+            {tr(ui.home.title1)}
+            <span className="block text-brand italic rtl:not-italic">{tr(ui.home.title2)}</span>
+          </h1>
+          <p className="mt-7 max-w-xl animate-rise text-lg leading-relaxed text-muted-foreground" style={delay(180)}>
+            {tr(ui.home.lead)}
+          </p>
+          <div className="mt-9 flex animate-rise flex-wrap gap-3" style={delay(280)}>
+            <Link to="/products" className="btn btn-brand">
+              {tr(ui.cta.explore)}
+              <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+            </Link>
+            <Link to="/about" className="btn btn-outline">{tr(ui.cta.aboutTolo)}</Link>
+          </div>
+          <div className="mt-12 flex animate-rise flex-wrap items-center gap-x-3 gap-y-2 text-sm" style={delay(380)}>
+            <span className="text-muted-foreground">{tr(ui.home.partnersFrom)}</span>
+            {origin.map((c) => (
+              <span key={c} className="rounded-full border bg-card px-3.5 py-1.5 font-semibold text-heading">{tr(countries[c])}</span>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative mx-auto w-full max-w-xl animate-rise" style={delay(200)}>
+          <SunRays spin className="pointer-events-none absolute -end-16 -top-20 size-80 opacity-80 md:size-96" />
+          <div className="relative overflow-hidden rounded-[2.2rem] border-4 border-card shadow-lift">
+            <img src={rameZithro.url} alt="Rame-Zithro 500 mg azithromycin tablets on a pharmacy counter" width={1080} height={720} fetchPriority="high" className="aspect-4/3 w-full object-cover" />
+          </div>
+          <div className="absolute -start-3 -bottom-10 w-32 animate-drift overflow-hidden rounded-3xl border bg-stage p-2 shadow-lift sm:-start-8 sm:w-40">
+            <img src={farmameropen.url} alt="Farmameropen 1.0 g meropenem pack" loading="lazy" className="aspect-4/5 w-full object-contain" />
+          </div>
+          <div className="absolute -end-2 -bottom-8 w-44 animate-drift overflow-hidden rounded-3xl border bg-stage p-2 shadow-lift sm:-end-6 sm:w-56" style={delay(1500)}>
+            <img src={losartan.url} alt="Losartan 50 mg film-coated tablets pack" loading="lazy" className="aspect-16/9 w-full object-contain" />
+          </div>
+          <div className="absolute start-5 top-5 flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-bold text-ink-foreground shadow-lift">
+            <BadgeCheck className="size-4 text-brand" aria-hidden="true" />
+            {tr(ui.home.since)} {num(company.founded)}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Stats() {
+  const { tr } = useI18n();
+  const years = new Date().getFullYear() - company.founded;
+  const stats = [
+    { value: company.founded, label: ui.home.statsFounded, animate: false },
+    { value: years, label: ui.home.statsYears, animate: true },
+    { value: products.length, label: ui.home.statsProducts, animate: true },
+    { value: manufacturers.length, label: ui.home.statsManufacturers, animate: true },
+    { value: new Set(manufacturers.map((m) => m.country)).size, label: ui.home.statsCountries, animate: true },
+  ];
+  return (
+    <section className="container-page">
+      <Reveal>
+        <dl className="grid grid-cols-2 overflow-hidden rounded-[2rem] bg-ink text-ink-foreground md:grid-cols-5">
+          {stats.map((s, i) => (
+            <div key={i} className={`bg-ink px-6 py-9 text-center ${i === 0 ? "col-span-2 md:col-span-1" : ""}`}>
+              <dd className="font-display text-5xl font-semibold text-brand"><Counter value={s.value} animate={s.animate} /></dd>
+              <dt className="mt-3 text-sm font-medium text-ink-muted">{tr(s.label)}</dt>
+            </div>
+          ))}
+        </dl>
+      </Reveal>
+    </section>
+  );
+}
+
+function HomePage() {
+  const { tr, num } = useI18n();
+  const featured = products.filter((p) => p.featured).slice(0, 3);
+  const [chairman, vice] = leaders;
+  return (
+    <>
+      <Hero />
+      <Stats />
+
+      <section className="container-page mt-24 grid items-center gap-12 lg:grid-cols-2">
+        <SectionHeading eyebrow={ui.home.introEyebrow} title={ui.home.introTitle} />
+        <Reveal delay={120}>
+          <p className="text-lg leading-relaxed text-foreground/85">{tr(about.paragraphs[0]!)}</p>
+          <p className="mt-4 leading-relaxed text-muted-foreground">{tr(about.paragraphs[1]!)}</p>
+          <ul className="mt-7 space-y-3">
+            {ui.home.highlights.map((h, i) => (
+              <li key={i} className="flex gap-3 font-semibold text-heading">
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
+                {tr(h)}
+              </li>
+            ))}
+          </ul>
+          <Link to="/about" className="btn btn-primary mt-8">
+            {tr(ui.cta.learnMore)}
+            <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        </Reveal>
+      </section>
+
+      <section className="mt-24 border-y bg-surface py-20">
+        <div className="container-page">
+          <SectionHeading eyebrow={ui.home.catEyebrow} title={ui.home.catTitle} />
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((c, i) => {
+              const count = products.filter((p) => p.category === c.id).length;
+              return (
+                <Reveal key={c.id} delay={i * 60}>
+                  <Link to="/products" search={{ category: [c.id] }} className="group card-lift flex h-full items-center gap-5 rounded-3xl border bg-card p-6 shadow-soft">
+                    <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-accent-foreground transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
+                      <Icon name={c.id} className="size-7" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-display text-xl font-semibold text-heading">{tr(c.name)}</span>
+                      <span className="mt-1 block text-sm text-muted-foreground">
+                        {count > 0 ? productCount(count, tr, num) : tr(ui.catalog.noProducts)}
+                      </span>
+                    </span>
+                    <ArrowRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-brand rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden="true" />
+                  </Link>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="container-page mt-24">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <SectionHeading eyebrow={ui.home.featEyebrow} title={ui.home.featTitle} />
+          <Link to="/products" className="btn btn-outline">{tr(ui.cta.allProducts)}</Link>
+        </div>
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {featured.map((p, i) => (
+            <Reveal key={p.slug} delay={i * 90}>
+              <ProductCard product={p} />
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className="container-page mt-24 grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+        <SectionHeading eyebrow={ui.home.whyEyebrow} title={ui.home.whyTitle} lead={about.mission} className="lg:sticky lg:top-28 lg:self-start" />
+        <ol className="space-y-4">
+          {about.values.map((v, i) => (
+            <Reveal key={i} delay={i * 70}>
+              <li className="card-lift flex items-center gap-6 rounded-3xl border bg-card p-6 shadow-soft">
+                <span className="font-display text-4xl font-semibold text-brand" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-lg font-semibold text-heading">{tr(v)}</span>
+              </li>
+            </Reveal>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mt-24 border-y bg-surface py-20">
+        <div className="container-page">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading eyebrow={ui.home.mfrEyebrow} title={ui.home.mfrTitle} />
+            <Link to="/manufacturers" className="btn btn-outline">{tr(ui.nav.manufacturers)}</Link>
+          </div>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {manufacturers.map((m, i) => (
+              <Reveal key={m.id} delay={i * 70}>
+                <Link to="/manufacturers" hash={m.id} className="card-lift block h-full rounded-3xl border bg-card p-7 shadow-soft">
+                  <span className="text-xs font-bold tracking-wider text-accent-foreground uppercase">{tr(countries[m.country])}</span>
+                  <span className="mt-3 block font-display text-2xl font-semibold text-heading" dir="ltr">{m.name}</span>
+                  <span className="mt-3 block text-sm leading-relaxed text-muted-foreground">{tr(m.focus)}</span>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="container-page mt-24">
+        <SectionHeading eyebrow={ui.home.leadEyebrow} title={ui.about.leadership} />
+        <div className="mt-12 grid gap-6 xl:grid-cols-2">
+          {chairman && <Reveal><LeaderMessage leader={chairman} excerpt /></Reveal>}
+          {vice && <Reveal delay={120}><LeaderMessage leader={vice} excerpt /></Reveal>}
+        </div>
+      </section>
+
+      <CtaBand />
+    </>
   );
 }

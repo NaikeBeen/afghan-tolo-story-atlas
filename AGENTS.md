@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Site content lives in `src/data/*` as typed objects with `en`/`fa`/`ps` text (`L` type); components read it through `useI18n().tr()`. Why: three languages and a future Laravel API need content out of components.
+- Pages read catalog data through `src/lib/api.ts`. Why: one place to switch from local data to the REST API.
+- Language is client state saved in localStorage (`at-lang`), not in the URL; use logical Tailwind classes (`ms-`, `ps-`, `start-`) and `rtl:` variants. Why: Dari and Pashto render right-to-left.
+- Contact form submissions are inserted by `submitContact` (server function) with the admin client; the table has no public policies. Why: visitors must never read submissions.
