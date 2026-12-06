@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
-import { CtaBand, Monogram, PageHero } from "@/components/site/Sections";
+import { CtaBand, LeaderPortrait, PageHero } from "@/components/site/Sections";
 import { leaders } from "@/data/company";
 import { ui } from "@/data/ui";
 import { useI18n } from "@/lib/i18n";
@@ -29,7 +29,7 @@ function TeamPage() {
         {leaders.map((leader, i) => (
           <Reveal key={leader.id} delay={i * 120}>
             <article className="group card-lift flex h-full flex-col overflow-hidden rounded-[2rem] border bg-card shadow-soft">
-              <Monogram leader={leader} className="aspect-16/10 w-full rounded-none" />
+              <LeaderPortrait className="aspect-16/10 w-full rounded-none" />
               <div className="flex flex-1 flex-col p-8">
                 <p className="text-xs font-bold tracking-wider text-accent-foreground uppercase">{tr(leader.department)}</p>
                 <h2 className="mt-3 text-3xl font-semibold">{tr(leader.name)}</h2>

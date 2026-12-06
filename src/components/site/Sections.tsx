@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, MessageCircle, Quote } from "lucide-react";
+import { ArrowRight, MessageCircle, Quote, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { company } from "@/data/company";
 import type { L, Leader } from "@/data/types";
@@ -70,12 +70,17 @@ export function CtaBand({ type = "distribution" }: { type?: string }) {
   );
 }
 
-/** Monogram portrait used until official portraits are supplied. */
-export function Monogram({ leader, className }: { leader: Leader; className?: string }) {
+/** Neutral person illustration used until official portraits are supplied. */
+export function LeaderPortrait({ className }: { className?: string }) {
   return (
-    <div className={cn("relative flex items-center justify-center overflow-hidden rounded-3xl bg-ink", className)} aria-hidden="true">
-      <SunRays className="absolute -end-1/4 -top-1/4 size-full opacity-60" />
-      <span className="relative font-display text-5xl font-semibold tracking-tight text-ink-foreground md:text-6xl" dir="ltr">{leader.initials}</span>
+    <div className={cn("relative isolate flex items-center justify-center overflow-hidden rounded-3xl bg-linear-to-br from-secondary via-surface to-brand-soft", className)} aria-hidden="true">
+      <div className="absolute -end-12 -top-12 size-44 rounded-full bg-brand/10 blur-2xl" />
+      <div className="absolute -start-16 -bottom-16 size-56 rounded-full bg-primary/10 blur-2xl" />
+      <div className="relative flex size-36 items-center justify-center rounded-full border border-primary/10 bg-card/80 shadow-soft md:size-44">
+        <div className="absolute inset-3 rounded-full border border-primary/10" />
+        <UserRound className="relative size-20 text-primary md:size-24" strokeWidth={1.25} />
+        <span className="absolute end-4 bottom-4 size-3 rounded-full bg-brand ring-4 ring-card" />
+      </div>
     </div>
   );
 }
@@ -86,7 +91,7 @@ export function LeaderMessage({ leader, flip = false, excerpt = false }: { leade
   return (
     <article id={leader.id} className={cn("grid scroll-mt-28 gap-8 rounded-[2rem] border bg-card p-6 shadow-soft md:gap-12 md:p-10", flip ? "md:grid-cols-[1fr_16rem]" : "md:grid-cols-[16rem_1fr]")}>
       <div className={cn(flip && "md:order-2")}>
-        <Monogram leader={leader} className="aspect-4/5 w-full max-w-64" />
+        <LeaderPortrait className="aspect-4/5 w-full max-w-64" />
         <p className="mt-5 font-display text-xl font-semibold text-heading">{tr(leader.name)}</p>
         <p className="mt-1 text-sm font-semibold text-accent-foreground">{tr(leader.role)}</p>
       </div>
