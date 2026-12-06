@@ -1,7 +1,7 @@
-import farmameropen from "@/assets/farmameropen.jpg.asset.json";
-import losartan from "@/assets/losartan.jpg.asset.json";
-import rameZithro from "@/assets/rame-zithro.jpg.asset.json";
-import rivaclav from "@/assets/rivaclav.jpg.asset.json";
+import farmameropen from "@/assets/farmameropen.jpg";
+import losartan from "@/assets/losartan.jpg";
+import rameZithro from "@/assets/rame-zithro.jpg";
+import rivaclav from "@/assets/rivaclav.jpg";
 import { l, type Category, type CountryId, type FormId, type L, type Manufacturer, type Product } from "./types";
 
 // Catalog data. Everything here comes from the packaging and company material
@@ -97,7 +97,7 @@ export const products: Product[] = [
       "میروپینم ۱.۰ گرام، پودر برای تهیه محلول زرق وریدی، همراه با آب مقطر به عنوان محلل. تولید فارماسینتیز-تیومن روسیه و وارد شده توسط شرکت تجارتی افغان طلوع.",
       "میروپینم ۱.۰ ګرام، د وریدي پیچکارۍ د محلول پوډر، د محلل په توګه له مقطرو اوبو سره. د روسیې د فارماسینتیز-تیومن تولید او د افغان طلوع سوداګریز شرکت لخوا وارد شوی.",
     ),
-    image: farmameropen.url,
+    image: farmameropen,
     imageStage: "white",
     featured: true,
     order: 6,
@@ -120,7 +120,7 @@ export const products: Product[] = [
       "لوزارتان ۵۰ ملی‌گرام، تابلیت پوش‌دار در بسته ۳۰ عددی. تولید فارماسینتیز-تیومن روسیه و وارد شده توسط شرکت تجارتی افغان طلوع.",
       "لوزارتان ۵۰ ملي ګرامه، پوښ لرونکي ټابلیټونه په ۳۰ دانه‌یي بسته کې. د روسیې د فارماسینتیز-تیومن تولید او د افغان طلوع سوداګریز شرکت لخوا وارد شوی.",
     ),
-    image: losartan.url,
+    image: losartan,
     imageStage: "white",
     featured: true,
     order: 5,
@@ -143,7 +143,7 @@ export const products: Product[] = [
       "ازیترومایسین ۵۰۰ ملی‌گرام، تابلیت پوش‌دار؛ روی بسته به عنوان انتی‌بیوتیک وسیع‌الطیف معرفی شده است. تولید رامیدا، مصر.",
       "ازیترومایسین ۵۰۰ ملي ګرامه، پوښ لرونکي ټابلیټونه؛ پر بسته د پراخ طیف انټي بیوټیک په توګه معرفي شوی. د مصر د رامیدا تولید.",
     ),
-    image: rameZithro.url,
+    image: rameZithro,
     imageStage: "photo",
     featured: true,
     order: 4,
@@ -166,7 +166,7 @@ export const products: Product[] = [
       "اموکسی‌سیلین ۵۰۰ ملی‌گرام با کلاولانیک اسید ۱۲۵ ملی‌گرام، تابلیت پوش‌دار؛ روی بسته به عنوان انتی‌بیوتیک وسیع‌الطیف معرفی شده است. تولید ریوا فارما، مصر.",
       "اموکسي سیلین ۵۰۰ ملي ګرامه له کلاولانیک اسید ۱۲۵ ملي ګرامه سره، پوښ لرونکي ټابلیټونه؛ پر بسته د پراخ طیف انټي بیوټیک په توګه معرفي شوی. د مصر د ریوا فارما تولید.",
     ),
-    image: rivaclav.url,
+    image: rivaclav,
     imageStage: "black",
     featured: true,
     order: 3,

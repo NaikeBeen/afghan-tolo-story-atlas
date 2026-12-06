@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Eye, Target } from "lucide-react";
-import rameZithro from "@/assets/rame-zithro.jpg.asset.json";
+import rameZithro from "@/assets/rame-zithro.jpg";
 import { Reveal } from "@/components/site/Reveal";
 import { CtaBand, LeaderMessage, PageHero, SectionHeading } from "@/components/site/Sections";
 import { about, leaders, qualitySteps } from "@/data/company";
@@ -30,7 +30,7 @@ function AboutPage() {
       <section className="container-page mt-20 grid items-center gap-12 lg:grid-cols-2">
         <Reveal>
           <div className="overflow-hidden rounded-[2rem] border-4 border-card shadow-lift">
-            <img src={rameZithro.url} alt="Medicine pack on a pharmacy counter" loading="lazy" width={1080} height={720} className="aspect-4/3 w-full object-cover" />
+            <img src={rameZithro} alt="Medicine pack on a pharmacy counter" loading="lazy" width={1080} height={720} className="aspect-4/3 w-full object-cover" />
           </div>
         </Reveal>
         <div>
