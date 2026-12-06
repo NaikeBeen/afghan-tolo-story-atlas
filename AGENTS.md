@@ -40,7 +40,7 @@ use the editor.
 - Keep homepage photo entrance transforms on outer wrappers and hover transforms on inner surfaces; honor reduced motion. Why: staggered reveals and depth interactions must not override one another.
 
 - Import the logo and product photos from local image files in `src/assets/`, not CDN pointer URLs. Why: images must ship with standalone Vercel deployments.
-- Render the transparent logo without a background tile; use the shared onInk presentation for the footer. Why: the full original artwork must remain visible against dark surfaces without recoloring it.
+- Render the transparent logo without tiles or shadows; use the local white-T variant in dark mode and for onInk. Why: improve dark-surface contrast while preserving the rest of the original artwork.
 
 - Prepare new catalog photos with `scripts/prepare-product-photo.py` and the shared local matte studio backdrop; keep source photos unchanged and use soft cast shadows, not reflections. Why: original package labels stay intact and photos ship on Vercel without runtime generation.
 
