@@ -169,7 +169,7 @@ function ProductsPage() {
     <>
       <section className="relative overflow-hidden bg-ink text-ink-foreground">
         <SunRays spin className="pointer-events-none absolute -end-24 -top-32 size-96 opacity-20" />
-        <div className="container-page relative pt-14 pb-10 md:pt-20">
+        <div className="container-page relative pt-14 pb-14 md:pt-20 md:pb-16">
           <p className="animate-rise text-xs font-bold tracking-[0.14em] text-brand uppercase">{tr(ui.nav.products)}</p>
           <h1 className="mt-4 max-w-3xl animate-rise text-4xl leading-tight font-semibold text-ink-foreground md:text-6xl" style={{ "--delay": "80ms" } as React.CSSProperties}>
             {tr(ui.catalog.title)}
@@ -177,52 +177,54 @@ function ProductsPage() {
           <p className="mt-5 max-w-2xl animate-rise text-lg leading-relaxed text-ink-muted" style={{ "--delay": "160ms" } as React.CSSProperties}>
             {tr(ui.catalog.lead)}
           </p>
-
-          <h2 className="mt-10 text-sm font-bold tracking-wider text-brand uppercase" style={{ fontFamily: "inherit" }}>{tr(ui.catalog.categoryTitle)}</h2>
-          <div className="-mx-5 mt-4 flex gap-3 overflow-x-auto px-5 pb-3 md:-mx-8 md:px-8 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0">
-            {categoryTiles.map((t) => {
-              const empty = t.items.length === 0;
-              const thumbs = t.items.filter((p) => p.image).slice(0, 3);
-              const share = inAnyCategory.length === 0 ? 0 : (t.items.length / inAnyCategory.length) * 100;
-              return (
-                <button
-                  key={t.id ?? "all"}
-                  type="button"
-                  aria-pressed={t.active}
-                  disabled={empty && !t.active}
-                  onClick={() => pickCategory(t.active ? null : t.id)}
-                  className={cn(
-                    "flex w-38 shrink-0 flex-col rounded-3xl border p-4 text-start transition-all duration-300 lg:w-auto lg:min-w-0 lg:flex-1",
-                    t.active ? "border-brand bg-ink-foreground/14 shadow-brand" : "border-ink-foreground/12 bg-ink-foreground/6",
-                    empty && !t.active ? "opacity-45" : "cursor-pointer hover:-translate-y-1 hover:border-brand",
-                  )}
-                >
-                  <span className="flex w-full items-start justify-between gap-2">
-                    <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl", t.active ? "bg-brand text-brand-foreground" : "bg-ink-foreground/10 text-brand")}>
-                      <t.Icon className="size-5.5" aria-hidden="true" />
-                    </span>
-                    <span className="text-end">
-                      <span className="block font-display text-3xl leading-none font-semibold text-brand">{num(t.items.length)}</span>
-                      <span className="text-[0.7rem] font-semibold text-ink-muted">{tr(ui.catalog.unit)}</span>
-                    </span>
-                  </span>
-                  <span className="mt-4 w-full truncate text-sm font-bold">{t.name}</span>
-                  <span className="mt-3 flex h-9 -space-x-2 rtl:space-x-reverse" aria-hidden="true">
-                    {thumbs.map((p) => (
-                      <img key={p.slug} src={p.image} alt="" loading="lazy" className="size-9 rounded-xl border-2 border-ink bg-stage object-cover" />
-                    ))}
-                  </span>
-                  <span className="mt-3 block h-1 w-full overflow-hidden rounded-full bg-ink-foreground/12">
-                    <span className="block h-full rounded-full bg-brand transition-all duration-500" style={{ width: `${share}%` }} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
         </div>
       </section>
 
-      <section className="container-page mt-10 grid gap-8 lg:grid-cols-[19rem_1fr]">
+      <section className="container-page mt-10" aria-label={tr(ui.catalog.categoryTitle)}>
+        <h2 className="text-sm font-bold tracking-wider text-accent-foreground uppercase" style={{ fontFamily: "inherit" }}>{tr(ui.catalog.categoryTitle)}</h2>
+        <div className="-mx-5 mt-4 flex gap-3 overflow-x-auto px-5 pb-3 md:-mx-8 md:px-8 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0">
+          {categoryTiles.map((t) => {
+            const empty = t.items.length === 0;
+            const thumbs = t.items.filter((p) => p.image).slice(0, 3);
+            const share = inAnyCategory.length === 0 ? 0 : (t.items.length / inAnyCategory.length) * 100;
+            return (
+              <button
+                key={t.id ?? "all"}
+                type="button"
+                aria-pressed={t.active}
+                disabled={empty && !t.active}
+                onClick={() => pickCategory(t.active ? null : t.id)}
+                className={cn(
+                  "flex w-38 shrink-0 flex-col rounded-3xl border p-4 text-start transition-all duration-300 lg:w-auto lg:min-w-0 lg:flex-1",
+                  t.active ? "border-brand bg-brand-soft shadow-brand" : "bg-card shadow-soft",
+                  empty && !t.active ? "opacity-45" : "cursor-pointer hover:-translate-y-1 hover:border-brand",
+                )}
+              >
+                <span className="flex w-full items-start justify-between gap-2">
+                  <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl", t.active ? "bg-brand text-brand-foreground" : "bg-surface text-primary")}>
+                    <t.Icon className="size-5.5" aria-hidden="true" />
+                  </span>
+                  <span className="text-end">
+                    <span className="block font-display text-3xl leading-none font-semibold text-brand">{num(t.items.length)}</span>
+                    <span className="text-[0.7rem] font-semibold text-muted-foreground">{tr(ui.catalog.unit)}</span>
+                  </span>
+                </span>
+                <span className="mt-4 w-full truncate text-sm font-bold text-heading">{t.name}</span>
+                <span className="mt-3 flex h-9 -space-x-2 rtl:space-x-reverse" aria-hidden="true">
+                  {thumbs.map((p) => (
+                    <img key={p.slug} src={p.image} alt="" loading="lazy" className="size-9 rounded-xl border-2 border-card bg-stage object-cover" />
+                  ))}
+                </span>
+                <span className="mt-3 block h-1 w-full overflow-hidden rounded-full bg-border">
+                  <span className="block h-full rounded-full bg-brand transition-all duration-500" style={{ width: `${share}%` }} />
+                </span>
+              </button>
+            );
+            })}
+          </div>
+      </section>
+
+      <section className="container-page mt-8 grid gap-8 lg:grid-cols-[19rem_1fr]">
         <aside className="hidden lg:block" aria-label={tr(ui.catalog.filters)}>
           <div className="sticky top-24 rounded-3xl border bg-card p-5 shadow-soft">{filterPanel}</div>
         </aside>
