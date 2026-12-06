@@ -28,15 +28,14 @@ export function ProductImage({ product, className, eager = false, clearTop = fal
   }
   const stage = product.imageStage ?? "white";
   return (
-    <div className={cn("overflow-hidden", stage === "black" ? "bg-stage-dark" : "bg-stage", className)}>
+    <div className={cn("product-stage", `product-stage-${stage}`, clearTop && "product-stage-controls", className)}>
       <img
         src={product.image}
         alt={`${product.name} — ${product.generic}`}
         loading={eager ? "eager" : "lazy"}
         {...(eager ? { fetchPriority: "high" as const } : {})}
         className={cn(
-          "size-full transition-transform duration-500 group-hover:scale-105",
-          stage === "photo" ? "object-cover" : cn("object-contain p-4", clearTop && "pt-15"),
+          "product-stage-image transition-transform duration-500 group-hover:scale-105",
         )}
       />
     </div>
@@ -114,7 +113,7 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="group card-lift flex h-full flex-col overflow-hidden rounded-3xl border bg-card shadow-soft">
       <div className="relative">
         <Link to="/products/$slug" params={{ slug: product.slug }} className="block" tabIndex={-1} aria-hidden="true">
-          <ProductImage product={product} clearTop className="aspect-4/3" />
+          <ProductImage product={product} clearTop className="aspect-4/3 border-b" />
         </Link>
         <div className="absolute end-3 top-3 flex gap-2">
           <CompareButton slug={product.slug} solid />
