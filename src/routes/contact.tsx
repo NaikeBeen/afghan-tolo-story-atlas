@@ -1,13 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Globe, Loader2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { CheckCircle2, Clock, Globe, Link2, Loader2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { PageHero } from "@/components/site/Sections";
 import { products } from "@/data/catalog";
 import { company } from "@/data/company";
-import type { L } from "@/data/types";
+import { l, type L } from "@/data/types";
 import { ui } from "@/data/ui";
+import { useContent } from "@/lib/cms";
 import { submitContact } from "@/lib/contact.functions";
 import { contactSchema, INQUIRY_TYPES } from "@/lib/contact.schema";
 import { useI18n } from "@/lib/i18n";
@@ -83,12 +84,22 @@ function ContactPage() {
     mutation.mutate({ data: parsed.data });
   };
 
+  // Extra contact details appear only once the company enters them in the management panel.
+  const settings = new Map(useContent("site_settings").rows.map((r) => [r.key, r.value.trim()]));
+  const setting = (key: string) => settings.get(key) ?? "";
+  const plain = (text: string) => ({ en: text, fa: text, ps: text });
+  const socials = ["facebook", "instagram", "tiktok", "youtube", "linkedin"].filter((k) => /^https:\/\//.test(setting(k)));
+
   const details = [
     { icon: Phone, label: ui.contact.phone, value: company.phone, href: company.phoneHref, ltr: true },
     { icon: MessageCircle, label: ui.contact.whatsapp, value: company.phone, href: company.whatsappHref, ltr: true },
     { icon: Mail, label: ui.contact.email, value: company.email, href: `mailto:${company.email}`, ltr: true },
     { icon: Globe, label: ui.contact.website, value: company.website, href: `https://${company.website}`, ltr: true },
-    { icon: MapPin, label: ui.contact.address, value: tr(company.address), ltr: false },
+    { icon: MapPin, label: ui.contact.address, value: setting("address") || tr(company.address), ltr: false },
+    ...(setting("phone_2") ? [{ icon: Phone, label: ui.contact.phone, value: setting("phone_2"), href: `tel:${setting("phone_2").replace(/[^+\d]/g, "")}`, ltr: true }] : []),
+    ...(setting("email_2") ? [{ icon: Mail, label: ui.contact.email, value: setting("email_2"), href: `mailto:${setting("email_2")}`, ltr: true }] : []),
+    ...(setting("business_hours") ? [{ icon: Clock, label: l("Business hours", "ساعات کاری", "کاري ساعتونه"), value: setting("business_hours"), ltr: false }] : []),
+    ...socials.map((k) => ({ icon: Link2, label: plain(k.charAt(0).toUpperCase() + k.slice(1)), value: setting(k).replace(/^https:\/\/(www\.)?/, ""), href: setting(k), ltr: true })),
   ];
 
   const err = (key: keyof typeof errors) => {
@@ -115,9 +126,9 @@ function ContactPage() {
             );
             const cls = "flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-soft";
             return d.href ? (
-              <a key={d.label.en} href={d.href} {...(d.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} className={`${cls} card-lift`}>{body}</a>
+              <a key={d.label.en + d.value} href={d.href} {...(d.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} className={`${cls} card-lift`}>{body}</a>
             ) : (
-              <div key={d.label.en} className={cls}>{body}</div>
+              <div key={d.label.en + d.value} className={cls}>{body}</div>
             );
           })}
         </div>

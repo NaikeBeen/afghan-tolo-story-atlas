@@ -27,7 +27,7 @@ const tones = {
 };
 
 export function Badge({ tone = "info", children, className }: { tone?: keyof typeof tones; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex items-center rounded-full px-3 py-1 text-xs font-bold", tones[tone], className)}>{children}</span>;
+  return <span className={cn("inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap", tones[tone], className)}>{children}</span>;
 }
 
 export const inputClass =

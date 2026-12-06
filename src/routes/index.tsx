@@ -7,13 +7,16 @@ import rameZithro from "@/assets/rame-zithro-studio.jpg";
 import { Counter } from "@/components/site/Counter";
 import { Icon } from "@/components/site/icons";
 import { MedicineShowcase, showcaseProductsQuery } from "@/components/site/MedicineShowcase";
+import { NewsCard } from "@/components/site/NewsCard";
 import { ProductCard } from "@/components/site/ProductCard";
 import { Reveal } from "@/components/site/Reveal";
 import { CtaBand, LeaderMessage, SectionHeading } from "@/components/site/Sections";
 import { SunRays } from "@/components/site/SunRays";
 import { categories, countries, manufacturers, products } from "@/data/catalog";
 import { about, company, leaders } from "@/data/company";
+import { pg } from "@/data/pages";
 import { productCount, ui } from "@/data/ui";
+import { useContent } from "@/lib/cms";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
@@ -133,6 +136,7 @@ function HomePage() {
   const { tr, num } = useI18n();
   const featured = products.filter((p) => p.featured).slice(0, 3);
   const [chairman, vice] = leaders;
+  const news = useContent("news_articles").rows.slice(0, 3);
   return (
     <>
       <Hero />
@@ -156,6 +160,21 @@ function HomePage() {
             <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
           </Link>
         </Reveal>
+      </section>
+
+      <section className="container-page mt-24">
+        <SectionHeading eyebrow={pg.home.trustEyebrow} title={pg.home.trustTitle} />
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {pg.home.cards.map((c, i) => (
+            <Reveal key={c.to} delay={i * 70}>
+              <Link to={c.to} className="group card-lift flex h-full flex-col rounded-3xl border bg-card p-6 shadow-soft">
+                <span className="font-display text-xl font-semibold text-heading">{tr(c.title)}</span>
+                <span className="mt-2 text-sm leading-relaxed text-muted-foreground">{tr(c.text)}</span>
+                <ArrowRight className="mt-auto size-5 pt-0 text-brand transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" style={{ marginTop: "1.25rem" }} aria-hidden="true" />
+              </Link>
+            </Reveal>
+          ))}
+        </div>
       </section>
 
       <section className="mt-24 border-y bg-surface py-20">
@@ -219,12 +238,12 @@ function HomePage() {
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <SectionHeading eyebrow={ui.home.mfrEyebrow} title={ui.home.mfrTitle} />
-            <Link to="/manufacturers" className="btn btn-outline">{tr(ui.nav.manufacturers)}</Link>
+            <Link to="/partners" className="btn btn-outline">{tr(ui.nav.manufacturers)}</Link>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {manufacturers.map((m, i) => (
               <Reveal key={m.id} delay={i * 70}>
-                <Link to="/manufacturers" hash={m.id} className="card-lift block h-full rounded-3xl border bg-card p-7 shadow-soft">
+                <Link to="/partners/$slug" params={{ slug: m.id }} className="card-lift block h-full rounded-3xl border bg-card p-7 shadow-soft">
                   <span className="text-xs font-bold tracking-wider text-accent-foreground uppercase">{tr(countries[m.country])}</span>
                   <span className="mt-3 block font-display text-2xl font-semibold text-heading" dir="ltr">{m.name}</span>
                   <span className="mt-3 block text-sm leading-relaxed text-muted-foreground">{tr(m.focus)}</span>
@@ -242,6 +261,18 @@ function HomePage() {
           {vice && <Reveal delay={120}><LeaderMessage leader={vice} excerpt /></Reveal>}
         </div>
       </section>
+
+      {news.length > 0 && (
+        <section className="container-page mt-24">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading title={pg.news.latest} />
+            <Link to="/news" className="btn btn-outline">{tr(pg.news.allNews)}</Link>
+          </div>
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {news.map((a) => <NewsCard key={a.id} article={a} />)}
+          </div>
+        </section>
+      )}
 
       <CtaBand />
     </>

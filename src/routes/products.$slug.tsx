@@ -128,7 +128,7 @@ function ProductPage() {
               {manufacturer && (
                 <p className="mt-3 text-ink-muted">
                   {tr(ui.field.manufacturer)}:{" "}
-                  <Link to="/manufacturers" hash={manufacturer.id} className="font-semibold text-ink-foreground underline decoration-brand underline-offset-4">
+                  <Link to="/partners/$slug" params={{ slug: manufacturer.id }} className="font-semibold text-ink-foreground underline decoration-brand underline-offset-4">
                     <bdi dir="ltr">{manufacturer.name}</bdi>
                   </Link>
                   {" · "}{tr(countries[manufacturer.country])}
@@ -206,7 +206,7 @@ function ProductPage() {
             <SpecCard icon={Factory} title={tr(ui.product.aboutMfr)}>
               <p><bdi dir="ltr" className="font-semibold text-heading">{manufacturer.name}</bdi> · {tr(countries[manufacturer.country])}</p>
               <p className="mt-2 leading-relaxed text-foreground/85">{tr(manufacturer.description)}</p>
-              <Link to="/manufacturers" hash={manufacturer.id} className="mt-4 inline-flex items-center gap-2 font-bold text-heading hover:text-accent-foreground">
+              <Link to="/partners/$slug" params={{ slug: manufacturer.id }} className="mt-4 inline-flex items-center gap-2 font-bold text-heading hover:text-accent-foreground">
                 {tr(ui.cta.learnMore)}
                 <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
               </Link>

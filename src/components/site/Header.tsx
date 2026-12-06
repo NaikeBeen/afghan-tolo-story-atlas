@@ -1,26 +1,59 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Check, Globe, Menu, Moon, Search, Sun } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Globe, Menu, Moon, Search, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { getManufacturer, products } from "@/data/catalog";
 import { company } from "@/data/company";
+import { pg } from "@/data/pages";
+import type { L } from "@/data/types";
 import { ui } from "@/data/ui";
 import { filterProducts } from "@/lib/catalog";
 import { LANGS, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 
-export const NAV = [
-  { to: "/", label: ui.nav.home },
-  { to: "/about", label: ui.nav.about },
-  { to: "/services", label: ui.nav.services },
-  { to: "/network", label: ui.nav.network },
-  { to: "/team", label: ui.nav.team },
-  { to: "/products", label: ui.nav.products },
-  { to: "/contact", label: ui.nav.contact },
-] as const;
+type NavTo = "/" | "/about" | "/organization" | "/credentials" | "/quality-assurance" | "/careers" | "/products" | "/partners" | "/brands" | "/services" | "/distribution-network" | "/supply-chain" | "/clients" | "/news" | "/scientific-affairs" | "/business-cooperation" | "/contact";
+interface NavItem { to: NavTo; label: L }
+interface NavGroup { label: L; to?: NavTo; items?: NavItem[] }
+
+/** Main menu: single links and grouped menus. */
+export const NAV_GROUPS: NavGroup[] = [
+  { label: ui.nav.home, to: "/" },
+  { label: pg.nav.company, items: [
+    { to: "/about", label: ui.nav.about },
+    { to: "/organization", label: pg.nav.organization },
+    { to: "/credentials", label: pg.nav.credentials },
+    { to: "/quality-assurance", label: pg.nav.quality },
+    { to: "/careers", label: pg.nav.careers },
+  ] },
+  { label: ui.nav.products, items: [
+    { to: "/products", label: pg.nav.catalog },
+    { to: "/partners", label: pg.nav.partners },
+    { to: "/brands", label: ui.nav.brands },
+    { to: "/services", label: ui.nav.services },
+  ] },
+  { label: pg.nav.networkGroup, items: [
+    { to: "/distribution-network", label: pg.nav.distribution },
+    { to: "/supply-chain", label: pg.nav.supplyChain },
+    { to: "/clients", label: pg.nav.clients },
+  ] },
+  { label: pg.nav.media, items: [
+    { to: "/news", label: pg.nav.news },
+    { to: "/scientific-affairs", label: pg.nav.scientific },
+  ] },
+  { label: pg.nav.cooperation, to: "/business-cooperation" },
+  { label: ui.nav.contact, to: "/contact" },
+];
+
+/** Every menu destination as one flat list. */
+export const NAV: NavItem[] = NAV_GROUPS.flatMap((g) => (g.to ? [{ to: g.to, label: g.label }] : (g.items ?? [])));
+
+const navLink =
+  "group relative rounded-full px-3 py-2 text-[0.9rem] font-semibold text-foreground/80 outline-hidden transition-colors hover:text-heading data-[status=active]:text-heading";
+const mobileLink =
+  "flex min-h-12 items-center justify-between rounded-2xl px-4 text-base font-semibold text-foreground transition-colors hover:bg-secondary data-[status=active]:bg-brand-soft data-[status=active]:text-accent-foreground";
 
 const iconBtn =
   "inline-flex size-11 items-center justify-center rounded-full text-heading transition-colors hover:bg-secondary";
@@ -151,17 +184,28 @@ export function Header() {
         </Link>
 
         <nav aria-label={tr(ui.a11y.mainNav)} className="hidden items-center gap-1 xl:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              activeOptions={{ exact: item.to === "/" }}
-              className="group relative rounded-full px-3.5 py-2 text-[0.925rem] font-semibold text-foreground/80 transition-colors hover:text-heading data-[status=active]:text-heading"
-            >
-              {tr(item.label)}
-              <span className="absolute inset-x-3.5 -bottom-0.5 h-0.5 origin-center scale-x-0 rounded-full bg-brand transition-transform duration-300 group-hover:scale-x-100 group-data-[status=active]:scale-x-100" />
-            </Link>
-          ))}
+          {NAV_GROUPS.map((g) =>
+            g.to ? (
+              <Link key={g.label.en} to={g.to} activeOptions={{ exact: g.to === "/" }} className={navLink}>
+                {tr(g.label)}
+                <span className="absolute inset-x-3 -bottom-0.5 h-0.5 origin-center scale-x-0 rounded-full bg-brand transition-transform duration-300 group-hover:scale-x-100 group-data-[status=active]:scale-x-100" />
+              </Link>
+            ) : (
+              <DropdownMenu key={g.label.en}>
+                <DropdownMenuTrigger className={cn(navLink, "inline-flex items-center gap-1 data-[state=open]:text-heading")}>
+                  {tr(g.label)}
+                  <ChevronDown className="size-4" aria-hidden="true" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="min-w-56 rounded-2xl p-2">
+                  {g.items?.map((item) => (
+                    <DropdownMenuItem key={item.to} asChild className="cursor-pointer rounded-xl px-3 py-2.5 text-[0.925rem] font-semibold">
+                      <Link to={item.to}>{tr(item.label)}</Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ),
+          )}
         </nav>
 
         <div className="flex items-center gap-0.5">
@@ -191,17 +235,25 @@ export function Header() {
                 <SheetDescription className="sr-only">{tr(ui.a11y.mainNav)}</SheetDescription>
               </SheetHeader>
               <nav aria-label={tr(ui.a11y.mainNav)} className="flex-1 overflow-y-auto p-3">
-                {NAV.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    activeOptions={{ exact: item.to === "/" }}
-                    onClick={() => setMenuOpen(false)}
-                    className="flex min-h-13 items-center justify-between rounded-2xl px-4 text-lg font-semibold text-foreground transition-colors hover:bg-secondary data-[status=active]:bg-brand-soft data-[status=active]:text-accent-foreground"
-                  >
-                    {tr(item.label)}
-                    <ArrowRight className="size-4 text-muted-foreground rtl:rotate-180" aria-hidden="true" />
-                  </Link>
+                {NAV_GROUPS.map((g) => (
+                  <div key={g.label.en}>
+                    {g.to ? (
+                      <Link to={g.to} activeOptions={{ exact: g.to === "/" }} onClick={() => setMenuOpen(false)} className={mobileLink}>
+                        {tr(g.label)}
+                        <ArrowRight className="size-4 text-muted-foreground rtl:rotate-180" aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <>
+                        <p className="px-4 pt-4 pb-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">{tr(g.label)}</p>
+                        {g.items?.map((item) => (
+                          <Link key={item.to} to={item.to} onClick={() => setMenuOpen(false)} className={mobileLink}>
+                            {tr(item.label)}
+                            <ArrowRight className="size-4 text-muted-foreground rtl:rotate-180" aria-hidden="true" />
+                          </Link>
+                        ))}
+                      </>
+                    )}
+                  </div>
                 ))}
               </nav>
               <div className="space-y-3 border-t p-5">
