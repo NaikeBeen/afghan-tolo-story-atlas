@@ -24,24 +24,24 @@ export const Route = createFileRoute("/network")({
   component: NetworkPage,
 });
 
-/** A chain of steps drawn as connected nodes (no maps). */
+/** Equal-width process cards on wide screens; a connected vertical timeline below. */
 function Flow({ steps }: { steps: L[] }) {
-  const { tr } = useI18n();
+  const { tr, num } = useI18n();
   return (
-    <ol className="mt-10 flex flex-col gap-3 lg:flex-row lg:items-stretch">
+    <ol className="mt-8 grid gap-7 xl:grid-flow-col xl:auto-cols-fr xl:gap-5">
       {steps.map((s, i) => (
-        <li key={i} className="flex flex-1 flex-col items-center gap-3 lg:flex-row">
-          <Reveal delay={i * 70} className="w-full flex-1 self-stretch">
-            <div className="flex h-full items-center gap-4 rounded-2xl border bg-card p-4 shadow-soft lg:flex-col lg:items-start lg:p-5">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink font-display font-semibold text-ink-foreground" dir="ltr">{i + 1}</span>
-              <span className="font-semibold text-heading">{tr(s)}</span>
+        <li key={i} className="relative min-w-0">
+          <Reveal delay={i * 70} className="h-full">
+            <div className="flex h-full min-h-20 items-center gap-4 rounded-2xl border bg-card p-4 shadow-soft xl:min-h-44 xl:flex-col xl:items-start xl:gap-5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink font-display text-lg font-semibold text-ink-foreground">{num(i + 1)}</span>
+              <span className="min-w-0 text-sm leading-relaxed font-semibold text-heading [overflow-wrap:anywhere] sm:text-base xl:text-sm">{tr(s)}</span>
             </div>
           </Reveal>
           {i < steps.length - 1 && (
-            <>
-              <ArrowDown className="size-5 shrink-0 text-brand lg:hidden" aria-hidden="true" />
-              <ArrowRight className="hidden size-5 shrink-0 text-brand lg:block rtl:rotate-180" aria-hidden="true" />
-            </>
+            <span className="pointer-events-none absolute start-4 top-full flex h-7 w-10 items-center justify-center text-brand xl:start-auto xl:-end-5 xl:top-1/2 xl:h-5 xl:w-5 xl:-translate-y-1/2" aria-hidden="true">
+              <ArrowDown className="size-4 xl:hidden" />
+              <ArrowRight className="hidden size-4 xl:block rtl:rotate-180" />
+            </span>
           )}
         </li>
       ))}
