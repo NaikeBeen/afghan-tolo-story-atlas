@@ -153,7 +153,7 @@ export function ProductCard({ product }: { product: Product }) {
       <Dialog open={quick} onOpenChange={setQuick}>
         <DialogContent className="max-h-[90vh] gap-0 overflow-y-auto rounded-3xl p-0 sm:max-w-3xl">
           <div className="grid sm:grid-cols-2">
-            <ProductImage product={product} className="aspect-4/3 sm:aspect-auto sm:min-h-80" />
+            <ProductImage product={product} className="aspect-4/3 self-center" />
             <div className="flex flex-col p-6">
               <ProductChips product={product} />
               <DialogTitle className="mt-4 font-display text-2xl leading-snug font-semibold text-heading" dir="ltr">{product.name}</DialogTitle>
