@@ -14,7 +14,7 @@ export function Footer() {
     <footer className="mt-24 bg-ink text-ink-foreground">
       <div className="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
-          <Logo className="h-16" />
+          <Logo onInk className="h-28 max-w-full" />
           <p className="mt-5 font-display text-xl">{tr(company.name)}</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-muted">{tr(ui.footer.about)}</p>
           <p className="mt-5 inline-flex rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-brand-foreground">{tr(company.tagline)}</p>

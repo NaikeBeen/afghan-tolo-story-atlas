@@ -1,11 +1,11 @@
 import logo from "@/assets/afghan-tolo-logo.png";
 import { cn } from "@/lib/utils";
 
-/** The official Afghan Tolo logo, shown on a light tile so it keeps its colours in dark mode. */
-export function Logo({ className }: { className?: string }) {
+/** Original transparent artwork; a fine edge keeps its blue details readable on ink. */
+export function Logo({ className, onInk = false }: { className?: string; onInk?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center justify-center rounded-2xl bg-stage p-1.5 shadow-soft", className)}>
-      <img src={logo} alt="Afghan Tolo Trading Company" width={162} height={148} className="h-full w-auto" fetchPriority="high" />
+    <span className={cn("site-logo inline-flex shrink-0 items-center justify-center", onInk && "site-logo-on-ink", className)}>
+      <img src={logo} alt="Afghan Tolo Trading Company" width={162} height={148} className="h-full w-auto object-contain" fetchPriority="high" />
     </span>
   );
 }

@@ -384,6 +384,11 @@
   animation-delay: var(--delay, 0ms);
 }
 
+/* Outline the original artwork, never recolor it or add a rectangular tile. */
+.site-logo-on-ink img, .dark .site-logo img {
+  filter: drop-shadow(0 0 1px var(--ink-foreground)) drop-shadow(0 0 0.5px var(--ink-foreground));
+}
+
 /* Separate entrance and interaction layers so their transforms never compete. */
 .hero-product-scene { perspective: 1400px; isolation: isolate; }
 .hero-product-scene::before {
