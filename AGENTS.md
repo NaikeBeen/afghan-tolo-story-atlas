@@ -36,6 +36,7 @@ use the editor.
 - Language is client state saved in localStorage (`at-lang`), not in the URL; use logical Tailwind classes (`ms-`, `ps-`, `start-`) and `rtl:` variants. Why: Dari and Pashto render right-to-left.
 - Contact form submissions are inserted by `submitContact` (server function) with the admin client; the table has no public policies. Why: visitors must never read submissions.
 - Icons for categories, dosage forms and country marks live in `src/components/site/catalogIcons.tsx`. Why: the catalog tiles, product chips and detail page must show the same icon for the same thing.
+- Keep the shared ProductCard summary compact; retain full specifications in quick view and product detail. Why: catalog, homepage and related products need consistent, scannable cards.
 
 - Import the logo and product photos from local image files in `src/assets/`, not CDN pointer URLs. Why: images must ship with standalone Vercel deployments.
 

@@ -105,12 +105,8 @@ export function ProductCard({ product }: { product: Product }) {
   const { tr } = useI18n();
   const [quick, setQuick] = useState(false);
   const manufacturer = getManufacturer(product.manufacturerId);
-  const maker = manufacturer && (
-    <>
-      {manufacturer.name}
-      <span className="text-muted-foreground"> · {tr(countries[manufacturer.country])}</span>
-    </>
-  );
+  const category = getCategory(product.category);
+  const CategoryIcon = categoryIcons[product.category];
   return (
     <article className="group card-lift flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border bg-card shadow-soft">
       <div className="relative">
@@ -130,23 +126,18 @@ export function ProductCard({ product }: { product: Product }) {
           </button>
         </div>
       </div>
-      <div className="flex flex-1 flex-col p-5">
-        <ProductChips product={product} />
-        <h3 className="mt-4 text-xl leading-snug font-semibold" dir="ltr">
+      <div className="flex flex-1 flex-col px-5 pt-4 pb-3">
+        {category && <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><CategoryIcon className="size-3.5 shrink-0 text-accent-foreground" aria-hidden="true" />{tr(category.name)}</p>}
+        <h3 className="mt-2 text-xl leading-snug font-semibold" dir="ltr">
           <Link to="/products/$slug" params={{ slug: product.slug }} className="hover:text-accent-foreground">
             {product.name}
           </Link>
         </h3>
-        <p className="mt-1 font-semibold text-accent-foreground" dir="ltr">{product.generic} · {product.strength}</p>
-        <p className="mt-2 text-xs font-bold tracking-wider text-heading uppercase" dir="ltr">{maker}</p>
-        <div className="mt-auto pt-5">
-          <div className="border-t border-dashed pt-4">
-            <p className="text-sm text-muted-foreground">{tr(product.packaging)}</p>
-            <Link to="/products/$slug" params={{ slug: product.slug }} className="mt-1 flex min-h-10 items-center justify-end gap-1.5 text-sm font-bold text-heading hover:text-accent-foreground">
+        <div className="mt-auto pt-3">
+            <Link to="/products/$slug" params={{ slug: product.slug }} className="flex min-h-10 items-center justify-between gap-2 border-t text-sm font-bold text-heading hover:text-accent-foreground">
               {tr(ui.cta.viewDetails)}
               <ArrowRight className="size-4 text-brand transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" aria-hidden="true" />
             </Link>
-          </div>
         </div>
       </div>
 
