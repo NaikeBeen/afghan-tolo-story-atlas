@@ -1,7 +1,7 @@
-import farmameropen from "@/assets/farmameropen.jpg";
-import losartan from "@/assets/losartan.jpg";
-import rameZithro from "@/assets/rame-zithro.jpg";
-import rivaclav from "@/assets/rivaclav.jpg";
+import farmameropen from "@/assets/farmameropen-studio.jpg";
+import losartan from "@/assets/losartan-studio.jpg";
+import rameZithro from "@/assets/rame-zithro-studio.jpg";
+import rivaclav from "@/assets/rivaclav-studio.jpg";
 import { l, type Category, type CountryId, type FormId, type L, type Manufacturer, type Product } from "./types";
 
 // Catalog data. Everything here comes from the packaging and company material
@@ -98,7 +98,7 @@ export const products: Product[] = [
       "میروپینم ۱.۰ ګرام، د وریدي پیچکارۍ د محلول پوډر، د محلل په توګه له مقطرو اوبو سره. د روسیې د فارماسینتیز-تیومن تولید او د افغان طلوع سوداګریز شرکت لخوا وارد شوی.",
     ),
     image: farmameropen,
-    imageStage: "white",
+    imageStage: "photo",
     featured: true,
     order: 6,
   },
@@ -121,7 +121,7 @@ export const products: Product[] = [
       "لوزارتان ۵۰ ملي ګرامه، پوښ لرونکي ټابلیټونه په ۳۰ دانه‌یي بسته کې. د روسیې د فارماسینتیز-تیومن تولید او د افغان طلوع سوداګریز شرکت لخوا وارد شوی.",
     ),
     image: losartan,
-    imageStage: "white",
+    imageStage: "photo",
     featured: true,
     order: 5,
   },
@@ -167,7 +167,7 @@ export const products: Product[] = [
       "اموکسي سیلین ۵۰۰ ملي ګرامه له کلاولانیک اسید ۱۲۵ ملي ګرامه سره، پوښ لرونکي ټابلیټونه؛ پر بسته د پراخ طیف انټي بیوټیک په توګه معرفي شوی. د مصر د ریوا فارما تولید.",
     ),
     image: rivaclav,
-    imageStage: "black",
+    imageStage: "photo",
     featured: true,
     order: 3,
   },

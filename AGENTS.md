@@ -38,3 +38,5 @@ use the editor.
 - Icons for categories, dosage forms and country marks live in `src/components/site/catalogIcons.tsx`. Why: the catalog tiles, product chips and detail page must show the same icon for the same thing.
 
 - Import the logo and product photos from local image files in `src/assets/`, not CDN pointer URLs. Why: images must ship with standalone Vercel deployments.
+
+- Prepare new catalog photos with `scripts/prepare-product-photo.py` and the shared local studio backdrop; keep source photos unchanged. Why: background removal and reflections preserve package labels and ship on Vercel without runtime generation.

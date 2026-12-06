@@ -24,3 +24,14 @@ bun run build
 - TypeScript
 - React
 - Tailwind CSS
+
+## Product photo preparation
+
+Product photos are prepared locally, not regenerated on page visits. Original photos stay unchanged.
+
+```sh
+python3 -m pip install -r scripts/photo-requirements.txt
+python3 scripts/prepare-product-photo.py source.jpg src/assets/product-studio.jpg
+```
+
+For a busy background, use `--crop LEFT TOP RIGHT BOTTOM` with a tight package-only crop. Import the finished local photo in the catalog and set `imageStage` to `"photo"`.

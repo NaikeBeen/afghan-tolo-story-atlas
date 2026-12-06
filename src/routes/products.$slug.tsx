@@ -218,7 +218,7 @@ function ProductPage() {
       {related.length > 0 && (
         <section className="container-page mt-24">
           <h2 className="text-3xl font-semibold md:text-4xl">{tr(ui.product.related)}</h2>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((p, i) => (
               <Reveal key={p.slug} delay={i * 90}>
                 <ProductCard product={p} />

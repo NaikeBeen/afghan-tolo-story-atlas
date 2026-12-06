@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Eye, FlaskConical, Scale } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import studioBackdrop from "@/assets/product-studio-backdrop.jpg";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { countries, getCategory, getManufacturer } from "@/data/catalog";
 import type { Product } from "@/data/types";
@@ -28,7 +29,7 @@ export function ProductImage({ product, className, eager = false, clearTop = fal
   }
   const stage = product.imageStage ?? "white";
   return (
-    <div className={cn("overflow-hidden", stage === "black" ? "bg-stage-dark" : "bg-stage", className)}>
+    <div className={cn("overflow-hidden bg-cover bg-center", stage === "black" ? "bg-stage-dark" : "bg-stage", className)} style={stage === "photo" ? { backgroundImage: `url(${studioBackdrop})` } : undefined}>
       <img
         src={product.image}
         alt={`${product.name} — ${product.generic}`}
@@ -36,7 +37,7 @@ export function ProductImage({ product, className, eager = false, clearTop = fal
         {...(eager ? { fetchPriority: "high" as const } : {})}
         className={cn(
           "size-full transition-transform duration-500 group-hover:scale-105",
-          stage === "photo" ? "object-cover" : cn("object-contain p-4", clearTop && "pt-15"),
+          stage === "photo" ? "object-contain" : cn("object-contain p-4", clearTop && "pt-15"),
         )}
       />
     </div>
@@ -111,7 +112,7 @@ export function ProductCard({ product }: { product: Product }) {
     </>
   );
   return (
-    <article className="group card-lift flex h-full flex-col overflow-hidden rounded-3xl border bg-card shadow-soft">
+    <article className="group card-lift flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border bg-card shadow-soft">
       <div className="relative">
         <Link to="/products/$slug" params={{ slug: product.slug }} className="block" tabIndex={-1} aria-hidden="true">
           <ProductImage product={product} clearTop className="aspect-4/3" />
