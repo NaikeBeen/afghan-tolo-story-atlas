@@ -6,7 +6,7 @@ Runs during photo preparation, never on a page visit. Package labels are not gen
 import argparse
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter
 from rembg import new_session, remove
 from scipy.ndimage import binary_fill_holes
 
@@ -31,12 +31,14 @@ def prepare(source, destination, crop=None):
     backdrop = Path(__file__).resolve().parents[1] / 'src/assets/product-studio-backdrop.jpg'
     output = Image.open(backdrop).convert('RGBA').resize((1200, 900))
     x, baseline = (1200 - image.width) // 2, 680
-    reflection = ImageOps.flip(image)
-    fade = np.linspace(.22, 0, reflection.height)[:, None]
-    reflection.putalpha(Image.fromarray((np.asarray(reflection.getchannel('A')) * fade).astype('uint8')))
-    output.alpha_composite(reflection.filter(ImageFilter.GaussianBlur(.8)), (x, baseline))
+    # Matte editorial set: a soft cast shadow gives depth without mirrored labels.
+    cast_shadow = Image.new('RGBA', image.size, (27, 29, 61, 0))
+    cast_shadow.putalpha(image.getchannel('A').point(lambda alpha: round(alpha * .15)))
+    shadow_layer = Image.new('RGBA', output.size)
+    shadow_layer.alpha_composite(cast_shadow, (x + 24, baseline - image.height + 18))
+    output = Image.alpha_composite(output, shadow_layer.filter(ImageFilter.GaussianBlur(18)))
     shadow = Image.new('RGBA', output.size)
-    ImageDraw.Draw(shadow).ellipse((x - 25, baseline - 20, x + image.width + 45, baseline + 32), fill=(24, 35, 60, 65))
+    ImageDraw.Draw(shadow).ellipse((x - 15, baseline - 13, x + image.width + 20, baseline + 20), fill=(27, 29, 61, 48))
     output = Image.alpha_composite(output, shadow.filter(ImageFilter.GaussianBlur(17)))
     output.alpha_composite(image, (x, baseline - image.height))
     output.convert('RGB').save(destination, quality=93)
