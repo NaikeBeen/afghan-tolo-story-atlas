@@ -38,4 +38,3 @@ use the editor.
 - Icons for categories, dosage forms and country marks live in `src/components/site/catalogIcons.tsx`. Why: the catalog tiles, product chips and detail page must show the same icon for the same thing.
 
 - Import the logo and product photos from local image files in `src/assets/`, not CDN pointer URLs. Why: images must ship with standalone Vercel deployments.
-- Use ProductImage and the product-stage styles for package displays, including home-page floating photos. Why: one studio treatment handles white, dark and contextual originals consistently without changing source images.

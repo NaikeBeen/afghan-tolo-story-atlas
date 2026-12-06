@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck, CheckCircle2 } from "lucide-react";
 import type { CSSProperties } from "react";
+import farmameropen from "@/assets/farmameropen.jpg";
+import losartan from "@/assets/losartan.jpg";
 import rameZithro from "@/assets/rame-zithro.jpg";
 import { Counter } from "@/components/site/Counter";
 import { Icon } from "@/components/site/icons";
-import { ProductCard, ProductImage } from "@/components/site/ProductCard";
+import { ProductCard } from "@/components/site/ProductCard";
 import { Reveal } from "@/components/site/Reveal";
 import { CtaBand, LeaderMessage, SectionHeading } from "@/components/site/Sections";
 import { SunRays } from "@/components/site/SunRays";
@@ -32,8 +34,6 @@ const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 function Hero() {
   const { tr, num } = useI18n();
   const origin = [...new Set(manufacturers.map((m) => m.country))];
-  const farmameropen = products.find((p) => p.slug === "farmameropen-1g");
-  const losartan = products.find((p) => p.slug === "losartan-50mg");
   return (
     <section className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-full bg-linear-to-b from-surface to-background" />
@@ -67,12 +67,12 @@ function Hero() {
           <div className="relative overflow-hidden rounded-[2.2rem] border-4 border-card shadow-lift">
             <img src={rameZithro} alt="Rame-Zithro 500 mg azithromycin tablets on a pharmacy counter" width={1080} height={720} fetchPriority="high" className="aspect-4/3 w-full object-cover" />
           </div>
-          {farmameropen && <div className="absolute -start-3 -bottom-10 w-32 animate-drift overflow-hidden rounded-3xl border shadow-lift sm:-start-8 sm:w-40">
-            <ProductImage product={farmameropen} className="aspect-4/5" />
-          </div>}
-          {losartan && <div className="absolute -end-2 -bottom-8 w-44 animate-drift overflow-hidden rounded-3xl border shadow-lift sm:-end-6 sm:w-56" style={delay(1500)}>
-            <ProductImage product={losartan} className="aspect-16/9" />
-          </div>}
+          <div className="absolute -start-3 -bottom-10 w-32 animate-drift overflow-hidden rounded-3xl border bg-stage p-2 shadow-lift sm:-start-8 sm:w-40">
+            <img src={farmameropen} alt="Farmameropen 1.0 g meropenem pack" loading="lazy" className="aspect-4/5 w-full object-contain" />
+          </div>
+          <div className="absolute -end-2 -bottom-8 w-44 animate-drift overflow-hidden rounded-3xl border bg-stage p-2 shadow-lift sm:-end-6 sm:w-56" style={delay(1500)}>
+            <img src={losartan} alt="Losartan 50 mg film-coated tablets pack" loading="lazy" className="aspect-16/9 w-full object-contain" />
+          </div>
           <div className="absolute start-5 top-5 flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-bold text-ink-foreground shadow-lift">
             <BadgeCheck className="size-4 text-brand" aria-hidden="true" />
             {tr(ui.home.since)} {num(company.founded)}
