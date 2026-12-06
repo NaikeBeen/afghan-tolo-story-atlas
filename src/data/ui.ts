@@ -112,6 +112,9 @@ export const ui = {
     noProducts: l("No products listed yet", "هنوز محصولی درج نشده", "تر اوسه محصول نه دی درج شوی"),
     count: l("{n} products", "{n} محصول", "{n} محصولات"),
     one: l("1 product", "۱ محصول", "۱ محصول"),
+    categoryTitle: l("Medicine category", "دسته‌بندی ادویه", "د درملو کټګوري"),
+    all: l("All", "همه", "ټول"),
+    unit: l("products", "محصول", "محصولات"),
   },
   compare: {
     add: l("Compare", "مقایسه", "پرتله"),
@@ -137,6 +140,9 @@ export const ui = {
     askAbout: l("Ask about this product", "استعلام این محصول", "د دې محصول پوښتنه"),
     notFound: l("Product not found", "محصول یافت نشد", "محصول ونه موندل شو"),
     photoPending: l("Photo on request", "عکس با استعلام", "عکس د پوښتنې پر اساس"),
+    quickView: l("Quick view", "نمایش سریع", "چټکه کتنه"),
+    back: l("Back to catalog", "بازگشت به کاتالوگ", "بېرته کتلاک ته"),
+    specs: l("Specifications", "مشخصات", "ځانګړتیاوې"),
   },
   search: {
     title: l("Search the catalog", "جستجو در کاتالوگ", "په کتلاک کې لټون"),

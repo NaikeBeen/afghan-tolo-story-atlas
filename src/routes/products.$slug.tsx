@@ -1,13 +1,15 @@
 import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tanstack/react-router";
-import { ArrowRight, ChevronRight, MessageCircle } from "lucide-react";
-import { CompareButton, ProductCard, ProductImage } from "@/components/site/ProductCard";
+import { ArrowLeft, ArrowRight, ChevronRight, ClipboardList, Factory, FlaskConical, MessageCircle, Package, Tag, TriangleAlert, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { CompareButton, ProductCard, ProductChips, ProductImage } from "@/components/site/ProductCard";
+import { SunRays } from "@/components/site/SunRays";
 import { Reveal } from "@/components/site/Reveal";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { countries, getCategory, getManufacturer, products } from "@/data/catalog";
 import { company } from "@/data/company";
 import { ui } from "@/data/ui";
 import { fetchProduct } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
@@ -64,6 +66,20 @@ function ProductError({ error }: ErrorComponentProps) {
   return <ProductNotFound />;
 }
 
+function SpecCard({ icon: Icon, title, children, className }: { icon: LucideIcon; title: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={cn("overflow-hidden rounded-3xl border bg-card shadow-soft", className)}>
+      <h2 className="flex items-center gap-3 border-b bg-surface px-6 py-4 text-lg font-semibold">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-accent-foreground">
+          <Icon className="size-5" aria-hidden="true" />
+        </span>
+        {title}
+      </h2>
+      <div className="p-6">{children}</div>
+    </section>
+  );
+}
+
 function ProductPage() {
   const { tr } = useI18n();
   const product = Route.useLoaderData();
@@ -79,101 +95,125 @@ function ProductPage() {
     { label: tr(ui.field.category), value: category ? tr(category.name) : "—" },
     { label: tr(ui.field.strength), value: product.strength, ltr: true },
     { label: tr(ui.field.form), value: tr(product.formLabel) },
-    { label: tr(ui.field.packaging), value: tr(product.packaging) },
     { label: tr(ui.field.code), value: product.code, ltr: true },
     { label: tr(ui.field.importedBy), value: tr(company.name) },
   ];
 
   return (
     <>
-      <div className="border-b bg-surface">
-        <nav aria-label={tr(ui.a11y.breadcrumb)} className="container-page py-4">
-          <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-            <li><Link to="/" className="hover:text-heading">{tr(ui.nav.home)}</Link></li>
-            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-            <li><Link to="/products" className="hover:text-heading">{tr(ui.nav.products)}</Link></li>
-            {category && (
-              <>
-                <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-                <li><Link to="/products" search={{ category: [category.id] }} className="hover:text-heading">{tr(category.name)}</Link></li>
-              </>
-            )}
-            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-            <li aria-current="page" className="font-semibold text-heading" dir="ltr">{product.name}</li>
-          </ol>
-        </nav>
-      </div>
+      <section className="relative overflow-hidden bg-ink text-ink-foreground">
+        <SunRays spin className="pointer-events-none absolute -end-32 -top-40 size-[30rem] opacity-15" />
+        <div className="container-page relative pt-5 pb-14 lg:pb-20">
+          <nav aria-label={tr(ui.a11y.breadcrumb)}>
+            <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted">
+              <li><Link to="/" className="hover:text-ink-foreground">{tr(ui.nav.home)}</Link></li>
+              <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+              <li><Link to="/products" className="hover:text-ink-foreground">{tr(ui.nav.products)}</Link></li>
+              {category && (
+                <>
+                  <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+                  <li><Link to="/products" search={{ category: [category.id] }} className="hover:text-ink-foreground">{tr(category.name)}</Link></li>
+                </>
+              )}
+              <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+              <li aria-current="page" className="font-semibold text-ink-foreground" dir="ltr">{product.name}</li>
+            </ol>
+          </nav>
 
-      <section className="container-page mt-10 grid gap-10 lg:grid-cols-2 lg:gap-16">
-        <div className="group animate-rise lg:sticky lg:top-24 lg:self-start">
-          <ProductImage product={product} eager className="aspect-square rounded-[2rem] border shadow-soft md:aspect-4/3 lg:aspect-square" />
-        </div>
-
-        <div className="animate-rise" style={{ "--delay": "120ms" } as React.CSSProperties}>
-          {category && <span className="rounded-full bg-brand-soft px-3.5 py-1.5 text-xs font-bold text-accent-foreground">{tr(category.name)}</span>}
-          <h1 className="mt-5 text-4xl leading-tight font-semibold md:text-5xl" dir="ltr">{product.name}</h1>
-          <p className="mt-2 text-xl text-muted-foreground" dir="ltr">{product.generic}</p>
-          <p className="mt-6 text-lg leading-relaxed text-foreground/85">{tr(product.description)}</p>
-
-          <div className="mt-7 rounded-2xl border bg-card p-5">
-            <p className="text-xs font-bold tracking-wider text-muted-foreground uppercase">{tr(ui.field.price)} · {tr(ui.field.availability)}</p>
-            <p className="mt-1 font-semibold text-heading">{tr(ui.product.priceText)}</p>
-          </div>
-
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/contact" search={{ type: "product", product: product.slug }} className="btn btn-brand">
-              {tr(ui.product.askAbout)}
-              <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-            </Link>
-            <a href={company.whatsappHref} target="_blank" rel="noreferrer" className="btn btn-outline">
-              <MessageCircle className="size-4" aria-hidden="true" />
-              {tr(ui.contact.whatsapp)}
-            </a>
-            <CompareButton slug={product.slug} className="min-h-[2.9rem] px-5" />
-          </div>
-
-          <dl className="mt-10 divide-y rounded-3xl border bg-card px-6 shadow-soft">
-            {rows.map((r) => (
-              <div key={r.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-3.5 text-sm">
-                <dt className="text-muted-foreground">{r.label}</dt>
-                <dd className="font-semibold text-heading">{r.ltr ? <bdi dir="ltr">{r.value}</bdi> : r.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <Accordion type="multiple" defaultValue={["composition"]} className="mt-8">
-            <AccordionItem value="composition">
-              <AccordionTrigger className="text-lg font-semibold text-heading">{tr(ui.product.composition)}</AccordionTrigger>
-              <AccordionContent className="text-base leading-relaxed text-foreground/85">
-                <p className="font-semibold text-heading">{tr(ui.field.ingredients)}</p>
-                <ul className="mt-2 list-disc space-y-1 ps-5" dir="ltr">
-                  {product.activeIngredients.map((a) => (
-                    <li key={a}>{a}</li>
-                  ))}
-                </ul>
-                <p className="mt-4"><span className="font-semibold text-heading">{tr(ui.field.packaging)}: </span>{tr(product.packaging)}</p>
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="medical">
-              <AccordionTrigger className="text-lg font-semibold text-heading">{tr(ui.product.medical)}</AccordionTrigger>
-              <AccordionContent className="text-base leading-relaxed text-foreground/85">{tr(ui.product.medicalText)}</AccordionContent>
-            </AccordionItem>
-            {manufacturer && (
-              <AccordionItem value="manufacturer">
-                <AccordionTrigger className="text-lg font-semibold text-heading">{tr(ui.product.aboutMfr)}</AccordionTrigger>
-                <AccordionContent className="text-base leading-relaxed text-foreground/85">
-                  <p><bdi dir="ltr" className="font-semibold text-heading">{manufacturer.name}</bdi> · {tr(countries[manufacturer.country])}</p>
-                  <p className="mt-2">{tr(manufacturer.description)}</p>
-                  <Link to="/manufacturers" hash={manufacturer.id} className="mt-3 inline-flex items-center gap-2 font-bold text-heading hover:text-accent-foreground">
-                    {tr(ui.cta.learnMore)}
-                    <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+          <div className="mt-8 grid items-center gap-10 lg:mt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+            <div className="animate-rise">
+              <ProductChips product={product} onInk />
+              <h1 className="mt-6 text-4xl leading-[1.05] font-semibold text-ink-foreground md:text-6xl" dir="ltr">{product.name}</h1>
+              <p className="mt-3 text-2xl font-semibold text-brand" dir="ltr">{product.generic} · {product.strength}</p>
+              {manufacturer && (
+                <p className="mt-3 text-ink-muted">
+                  {tr(ui.field.manufacturer)}:{" "}
+                  <Link to="/manufacturers" hash={manufacturer.id} className="font-semibold text-ink-foreground underline decoration-brand underline-offset-4">
+                    <bdi dir="ltr">{manufacturer.name}</bdi>
                   </Link>
-                </AccordionContent>
-              </AccordionItem>
-            )}
-          </Accordion>
+                  {" · "}{tr(countries[manufacturer.country])}
+                </p>
+              )}
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-foreground/85">{tr(product.description)}</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link to="/contact" search={{ type: "product", product: product.slug }} className="btn btn-brand">
+                  {tr(ui.product.askAbout)}
+                  <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+                </Link>
+                <a href={company.whatsappHref} target="_blank" rel="noreferrer" className="btn btn-on-ink">
+                  <MessageCircle className="size-4" aria-hidden="true" />
+                  {tr(ui.contact.whatsapp)}
+                </a>
+                <Link to="/products" className="btn btn-on-ink">
+                  <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+                  {tr(ui.product.back)}
+                </Link>
+              </div>
+            </div>
+
+            <div className="group relative order-first animate-rise transition-transform duration-500 lg:order-none lg:-rotate-2 lg:hover:rotate-0" style={{ "--delay": "120ms" } as React.CSSProperties}>
+              <ProductImage product={product} eager className="aspect-4/3 rounded-[2rem] border border-ink-foreground/15 shadow-lift lg:aspect-[5/4]" />
+              <CompareButton slug={product.slug} solid className="absolute end-4 top-4" />
+            </div>
+          </div>
         </div>
       </section>
+
+      <div className="container-page relative -mt-7">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 rounded-3xl border border-brand/40 bg-card p-5 shadow-lift md:p-6">
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-accent-foreground">
+            <TriangleAlert className="size-6" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="text-lg font-semibold text-accent-foreground" style={{ fontFamily: "inherit" }}>{tr(ui.product.medical)}</h2>
+            <p className="mt-1 leading-relaxed text-foreground/85">{tr(ui.product.medicalText)}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="container-page mt-8 grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <div className="grid gap-6">
+          <SpecCard icon={FlaskConical} title={tr(ui.field.ingredients)}>
+            <ul className="space-y-2" dir="ltr">
+              {product.activeIngredients.map((a) => (
+                <li key={a} className="font-display text-2xl font-semibold text-primary md:text-3xl">{a}</li>
+              ))}
+            </ul>
+            <p className="mt-4 text-muted-foreground">{tr(product.formLabel)}</p>
+          </SpecCard>
+          <SpecCard icon={ClipboardList} title={tr(ui.product.specs)}>
+            <dl className="-my-3 divide-y">
+              {rows.map((r) => (
+                <div key={r.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-3.5 text-sm">
+                  <dt className="text-muted-foreground">{r.label}</dt>
+                  <dd className="font-semibold text-heading">{r.ltr ? <bdi dir="ltr">{r.value}</bdi> : r.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </SpecCard>
+        </div>
+        <div className="grid gap-6">
+          <SpecCard icon={Package} title={tr(ui.field.packaging)}>
+            <p className="text-lg font-semibold text-heading">{tr(product.packaging)}</p>
+          </SpecCard>
+          <SpecCard icon={Tag} title={`${tr(ui.field.price)} · ${tr(ui.field.availability)}`}>
+            <p className="font-semibold text-heading">{tr(ui.product.priceText)}</p>
+            <Link to="/contact" search={{ type: "product", product: product.slug }} className="btn btn-brand mt-5 w-full">
+              {tr(ui.product.askAbout)}
+            </Link>
+          </SpecCard>
+          {manufacturer && (
+            <SpecCard icon={Factory} title={tr(ui.product.aboutMfr)}>
+              <p><bdi dir="ltr" className="font-semibold text-heading">{manufacturer.name}</bdi> · {tr(countries[manufacturer.country])}</p>
+              <p className="mt-2 leading-relaxed text-foreground/85">{tr(manufacturer.description)}</p>
+              <Link to="/manufacturers" hash={manufacturer.id} className="mt-4 inline-flex items-center gap-2 font-bold text-heading hover:text-accent-foreground">
+                {tr(ui.cta.learnMore)}
+                <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+            </SpecCard>
+          )}
+        </div>
+      </div>
 
       {related.length > 0 && (
         <section className="container-page mt-24">

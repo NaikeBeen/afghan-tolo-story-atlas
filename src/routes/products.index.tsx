@@ -1,17 +1,18 @@
 import { createFileRoute, stripSearchParams, type SearchSchemaInput } from "@tanstack/react-router";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { ProductCard } from "@/components/site/ProductCard";
-import { PageHero } from "@/components/site/Sections";
-import { Checkbox } from "@/components/ui/checkbox";
+import { AllIcon, categoryIcons, countryCodes, formIcons } from "@/components/site/catalogIcons";
+import { SunRays } from "@/components/site/SunRays";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { categories, countries, forms, manufacturers } from "@/data/catalog";
-import type { L } from "@/data/types";
+import type { CountryId, FormId, L } from "@/data/types";
 import { fill, productCount, ui } from "@/data/ui";
 import { fetchProducts } from "@/lib/api";
 import { filterProducts, PAGE_SIZE } from "@/lib/catalog";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 interface CatalogSearch {
   q: string;
@@ -60,14 +61,17 @@ export const Route = createFileRoute("/products/")({
 });
 
 type GroupKey = "category" | "manufacturer" | "form" | "country";
-interface Group { key: GroupKey; title: L; options: { id: string; label: L | string }[] }
+interface Option { id: string; label: L | string; icon?: LucideIcon; mark?: string }
+interface Group { key: GroupKey; title: L; options: Option[] }
 
-const groups: Group[] = [
-  { key: "category", title: ui.field.category, options: categories.map((c) => ({ id: c.id, label: c.name })) },
-  { key: "manufacturer", title: ui.field.manufacturer, options: manufacturers.map((m) => ({ id: m.id, label: m.name })) },
-  { key: "form", title: ui.field.form, options: Object.entries(forms).map(([id, label]) => ({ id, label })) },
-  { key: "country", title: ui.field.country, options: Object.entries(countries).map(([id, label]) => ({ id, label })) },
+const categoryGroup: Group = { key: "category", title: ui.field.category, options: categories.map((c) => ({ id: c.id, label: c.name, icon: categoryIcons[c.id] })) };
+/** Filters shown as tiles in the side panel; categories have their own strip above the results. */
+const panelGroups: Group[] = [
+  { key: "form", title: ui.field.form, options: (Object.keys(forms) as FormId[]).map((id) => ({ id, label: forms[id], icon: formIcons[id] })) },
+  { key: "manufacturer", title: ui.field.manufacturer, options: manufacturers.map((m) => ({ id: m.id, label: m.name, mark: m.name.charAt(0) })) },
+  { key: "country", title: ui.field.country, options: (Object.keys(countries) as CountryId[]).map((id) => ({ id, label: countries[id], mark: countryCodes[id] })) },
 ];
+const groups: Group[] = [categoryGroup, ...panelGroups];
 
 function ProductsPage() {
   const { tr, num } = useI18n();
@@ -92,6 +96,9 @@ function ProductsPage() {
       replace: true,
       resetScroll: false,
     });
+  /** The category strip picks one category at a time; "All" clears it. */
+  const pickCategory = (id: string | null) =>
+    void navigate({ to: ".", search: (prev) => ({ ...prev, category: id ? [id] : [], page: 1 }), replace: true, resetScroll: false });
   const clearAll = () => void navigate({ to: ".", search: { sort: search.sort }, replace: true, resetScroll: false });
 
   const chips = groups.flatMap((g) =>
@@ -101,24 +108,52 @@ function ProductsPage() {
     }),
   );
   const activeCount = chips.length + (search.q ? 1 : 0);
+  const panelCount = panelGroups.reduce((n, g) => n + search[g.key].length, 0);
 
   /** Result count if this option were the only choice in its group, with other filters kept. */
   const countFor = (key: GroupKey, id: string) => filterProducts(all, { ...search, [key]: [id] }).length;
+  const inAnyCategory = filterProducts(all, { ...search, category: [] });
+
+  const categoryTiles = [
+    { id: null, name: tr(ui.catalog.all), Icon: AllIcon, items: inAnyCategory, active: search.category.length === 0 },
+    ...categories.map((c) => ({
+      id: c.id as string | null,
+      name: tr(c.name),
+      Icon: categoryIcons[c.id],
+      items: inAnyCategory.filter((p) => p.category === c.id),
+      active: search.category.includes(c.id),
+    })),
+  ];
 
   const filterPanel = (
-    <div className="space-y-8">
-      {groups.map((g) => (
+    <div className="space-y-7">
+      {panelGroups.map((g) => (
         <fieldset key={g.key}>
-          <legend className="text-sm font-bold tracking-wider text-heading uppercase">{tr(g.title)}</legend>
-          <div className="mt-3 space-y-1">
+          <legend className="text-sm font-bold tracking-wider text-accent-foreground uppercase">{tr(g.title)}</legend>
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
             {g.options.map((o) => {
-              const id = `f-${g.key}-${o.id}`;
+              const active = search[g.key].includes(o.id);
+              const count = countFor(g.key, o.id);
               return (
-                <label key={o.id} htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 transition-colors hover:bg-secondary">
-                  <Checkbox id={id} checked={search[g.key].includes(o.id)} onCheckedChange={() => toggle(g.key, o.id)} />
-                  <span className="flex-1 text-sm font-medium">{text(o.label)}</span>
-                  <span className="text-xs text-muted-foreground">{num(countFor(g.key, o.id))}</span>
-                </label>
+                <button
+                  key={o.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggle(g.key, o.id)}
+                  className={cn(
+                    "flex min-h-24 flex-col rounded-2xl border p-3 text-start transition-colors",
+                    active ? "border-brand bg-brand-soft" : "bg-surface hover:border-brand",
+                    count === 0 && !active && "opacity-55",
+                  )}
+                >
+                  <span className="flex w-full items-start justify-between gap-2">
+                    <span className={cn("flex size-10 items-center justify-center rounded-xl text-sm font-bold", active ? "bg-brand text-brand-foreground" : "bg-card text-primary shadow-soft")} dir="ltr">
+                      {o.icon ? <o.icon className="size-5" aria-hidden="true" /> : o.mark}
+                    </span>
+                    <span className="rounded-full border bg-card px-2 py-0.5 text-xs font-bold text-muted-foreground">{num(count)}</span>
+                  </span>
+                  <span className="mt-auto pt-2.5 text-sm leading-snug font-bold text-heading">{text(o.label)}</span>
+                </button>
               );
             })}
           </div>
@@ -132,10 +167,64 @@ function ProductsPage() {
 
   return (
     <>
-      <PageHero eyebrow={ui.nav.products} title={ui.catalog.title} lead={ui.catalog.lead} />
-      <section className="container-page mt-10 grid gap-10 lg:grid-cols-[17rem_1fr]">
+      <section className="relative overflow-hidden bg-ink text-ink-foreground">
+        <SunRays spin className="pointer-events-none absolute -end-24 -top-32 size-96 opacity-20" />
+        <div className="container-page relative pt-14 pb-10 md:pt-20">
+          <p className="animate-rise text-xs font-bold tracking-[0.14em] text-brand uppercase">{tr(ui.nav.products)}</p>
+          <h1 className="mt-4 max-w-3xl animate-rise text-4xl leading-tight font-semibold text-ink-foreground md:text-6xl" style={{ "--delay": "80ms" } as React.CSSProperties}>
+            {tr(ui.catalog.title)}
+          </h1>
+          <p className="mt-5 max-w-2xl animate-rise text-lg leading-relaxed text-ink-muted" style={{ "--delay": "160ms" } as React.CSSProperties}>
+            {tr(ui.catalog.lead)}
+          </p>
+
+          <h2 className="mt-10 text-sm font-bold tracking-wider text-brand uppercase" style={{ fontFamily: "inherit" }}>{tr(ui.catalog.categoryTitle)}</h2>
+          <div className="-mx-5 mt-4 flex gap-3 overflow-x-auto px-5 pb-3 md:-mx-8 md:px-8 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0">
+            {categoryTiles.map((t) => {
+              const empty = t.items.length === 0;
+              const thumbs = t.items.filter((p) => p.image).slice(0, 3);
+              const share = inAnyCategory.length === 0 ? 0 : (t.items.length / inAnyCategory.length) * 100;
+              return (
+                <button
+                  key={t.id ?? "all"}
+                  type="button"
+                  aria-pressed={t.active}
+                  disabled={empty && !t.active}
+                  onClick={() => pickCategory(t.active ? null : t.id)}
+                  className={cn(
+                    "flex w-38 shrink-0 flex-col rounded-3xl border p-4 text-start transition-all duration-300 lg:w-auto lg:min-w-0 lg:flex-1",
+                    t.active ? "border-brand bg-ink-foreground/14 shadow-brand" : "border-ink-foreground/12 bg-ink-foreground/6",
+                    empty && !t.active ? "opacity-45" : "cursor-pointer hover:-translate-y-1 hover:border-brand",
+                  )}
+                >
+                  <span className="flex w-full items-start justify-between gap-2">
+                    <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl", t.active ? "bg-brand text-brand-foreground" : "bg-ink-foreground/10 text-brand")}>
+                      <t.Icon className="size-5.5" aria-hidden="true" />
+                    </span>
+                    <span className="text-end">
+                      <span className="block font-display text-3xl leading-none font-semibold text-brand">{num(t.items.length)}</span>
+                      <span className="text-[0.7rem] font-semibold text-ink-muted">{tr(ui.catalog.unit)}</span>
+                    </span>
+                  </span>
+                  <span className="mt-4 w-full truncate text-sm font-bold">{t.name}</span>
+                  <span className="mt-3 flex h-9 -space-x-2 rtl:space-x-reverse" aria-hidden="true">
+                    {thumbs.map((p) => (
+                      <img key={p.slug} src={p.image} alt="" loading="lazy" className="size-9 rounded-xl border-2 border-ink bg-stage object-cover" />
+                    ))}
+                  </span>
+                  <span className="mt-3 block h-1 w-full overflow-hidden rounded-full bg-ink-foreground/12">
+                    <span className="block h-full rounded-full bg-brand transition-all duration-500" style={{ width: `${share}%` }} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="container-page mt-10 grid gap-8 lg:grid-cols-[19rem_1fr]">
         <aside className="hidden lg:block" aria-label={tr(ui.catalog.filters)}>
-          <div className="sticky top-24 rounded-3xl border bg-card p-6 shadow-soft">{filterPanel}</div>
+          <div className="sticky top-24 rounded-3xl border bg-card p-5 shadow-soft">{filterPanel}</div>
         </aside>
 
         <div>
@@ -156,7 +245,7 @@ function ProductsPage() {
                 <SheetTrigger className="btn btn-outline flex-1 lg:hidden">
                   <SlidersHorizontal className="size-4" aria-hidden="true" />
                   {tr(ui.catalog.filters)}
-                  {activeCount > 0 && <span className="rounded-full bg-brand px-2 text-xs text-brand-foreground">{num(activeCount)}</span>}
+                  {panelCount > 0 && <span className="rounded-full bg-brand px-2 text-xs text-brand-foreground">{num(panelCount)}</span>}
                 </SheetTrigger>
                 <SheetContent side="bottom" className="max-h-[85vh] gap-0 rounded-t-3xl p-0">
                   <SheetHeader className="border-b p-5">
