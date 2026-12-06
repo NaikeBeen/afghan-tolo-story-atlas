@@ -384,6 +384,41 @@
   animation-delay: var(--delay, 0ms);
 }
 
+/* Separate entrance and interaction layers so their transforms never compete. */
+.hero-product-scene { perspective: 1400px; isolation: isolate; }
+.hero-product-scene::before {
+  content: "";
+  position: absolute;
+  inset: 12% -5% -12%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in oklab, var(--primary) 12%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.hero-product-arrival { animation: hero-product-enter 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hero-product-main-arrival { animation-delay: 180ms; }
+.hero-product-left-arrival { animation-delay: 400ms; }
+.hero-product-right-arrival { animation-delay: 560ms; }
+.hero-product-main, .hero-product-satellite, .hero-product-badge {
+  transition: transform 750ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 750ms ease;
+}
+.hero-product-main img, .hero-product-satellite img {
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero-product-badge { animation: rise 800ms 750ms both; }
+@keyframes hero-product-enter {
+  from { opacity: 0; transform: translate3d(0, 32px, -60px) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-product-scene:hover .hero-product-main { transform: translate3d(0, -5px, 12px) rotateY(-3deg) rotateX(2deg); }
+  .hero-product-scene:hover .hero-product-left { transform: translate3d(-4px, -12px, 30px) rotate(-3deg); }
+  .hero-product-scene:hover .hero-product-right { transform: translate3d(4px, -18px, 45px) rotate(3deg); }
+  .hero-product-scene:hover .hero-product-badge { transform: translateY(-8px); }
+  .hero-product-scene:hover img { transform: scale(1.025); }
+  .hero-product-satellite:hover { box-shadow: var(--shadow-lift), 0 0 0 2px color-mix(in oklab, var(--brand) 35%, transparent); }
+}
+
 /* Stable product keys let the same cards travel through the perspective stage. */
 .medicine-stage {
   height: 29rem;
@@ -452,6 +487,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-product-arrival, .hero-product-badge { animation: none !important; }
+  .hero-product-main, .hero-product-satellite, .hero-product-badge,
+  .hero-product-main img, .hero-product-satellite img { transition: none !important; transform: none !important; }
   .medicine-slide, .medicine-slide-surface { transition: none !important; }
   .medicine-slide-caption { animation: none !important; }
   html {

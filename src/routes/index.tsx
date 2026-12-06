@@ -76,18 +76,24 @@ function Hero() {
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-xl animate-rise" style={delay(200)}>
+        <div className="hero-product-scene relative mx-auto w-full max-w-xl">
           <SunRays spin className="pointer-events-none absolute -end-16 -top-20 size-80 opacity-80 md:size-96" />
-          <div className="relative overflow-hidden rounded-[2.2rem] border-4 border-card shadow-lift">
+          <div className="hero-product-arrival hero-product-main-arrival">
+          <div className="hero-product-main relative overflow-hidden rounded-[2.2rem] border-4 border-card shadow-lift">
             <img src={rameZithro} alt="Rame-Zithro 500 mg azithromycin tablets in a studio setting" width={1080} height={720} fetchPriority="high" className="aspect-4/3 w-full object-cover" />
           </div>
-          <div className="absolute -start-3 -bottom-10 w-32 animate-drift overflow-hidden rounded-3xl border bg-stage shadow-lift sm:-start-8 sm:w-40">
+          </div>
+          <div className="hero-product-arrival hero-product-left-arrival absolute -start-3 -bottom-10 w-32 sm:-start-8 sm:w-40">
+          <div className="hero-product-satellite hero-product-left overflow-hidden rounded-3xl border border-border bg-stage shadow-lift">
             <img src={farmameropen} alt="Farmameropen 1.0 g meropenem pack" loading="lazy" className="aspect-4/3 w-full object-cover" />
           </div>
-          <div className="absolute -end-2 -bottom-8 w-44 animate-drift overflow-hidden rounded-3xl border bg-stage shadow-lift sm:-end-6 sm:w-56" style={delay(1500)}>
+          </div>
+          <div className="hero-product-arrival hero-product-right-arrival absolute -end-2 -bottom-8 w-44 sm:-end-6 sm:w-56">
+          <div className="hero-product-satellite hero-product-right overflow-hidden rounded-3xl border border-border bg-stage shadow-lift">
             <img src={losartan} alt="Losartan 50 mg film-coated tablets pack" loading="lazy" className="aspect-4/3 w-full object-cover" />
           </div>
-          <div className="absolute start-5 top-5 flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-bold text-ink-foreground shadow-lift">
+          </div>
+          <div className="hero-product-badge absolute start-5 top-5 flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-bold text-ink-foreground shadow-lift">
             <BadgeCheck className="size-4 text-brand" aria-hidden="true" />
             {tr(ui.home.since)} {num(company.founded)}
           </div>
