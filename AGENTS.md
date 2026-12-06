@@ -48,3 +48,9 @@ use the editor.
 
 - Keep the homepage medicine showcase in `MedicineShowcase`, read products through the catalog API, and keep category/selected product in URL state. Why: browsing is shareable and independent of presentation.
 - Key showcase cards by product slug and animate their CSS perspective positions, respecting reduced motion. Why: actual cards slide between positions rather than swapping content in fixed slots.
+
+- Company-managed content (documents, staff, zones, provinces, clients, news, events, vacancies, page sections, settings) lives in Lovable Cloud tables with `en`/`fa`/`ps` JSON text; pages read it with `useContent` from `src/lib/cms.ts` and show an empty state, never invented rows. Why: staff update it in `/admin` without a developer.
+- Public forms are defined once in `src/lib/forms.ts`; `submitForm` validates with that definition and inserts with the admin client; submission tables have no visitor policies. Why: page and server checks cannot drift, and submissions stay private.
+- Access rules live in the database functions `can_manage(module)` / `can_view(module)`; `src/lib/admin-config.ts` mirrors them only to hide controls. Why: the panel must never be the only protection.
+- All files go in the `private` storage bucket; the first folder is the module (`careers`, `cooperation`, `quality`, `content`) and `media/` holds published images read through signed links. Why: the workspace blocks public buckets and CVs must stay private.
+- The site has no maps; provinces are a searchable list grouped by zone. Why: the user confirmed this over the client brief.

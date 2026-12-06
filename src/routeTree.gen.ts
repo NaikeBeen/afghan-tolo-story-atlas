@@ -11,13 +11,33 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BrandsRouteImport } from './routes/brands'
+import { Route as BusinessCooperationRouteImport } from './routes/business-cooperation'
+import { Route as CareersRouteImport } from './routes/careers'
+import { Route as ClientsRouteImport } from './routes/clients'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CredentialsRouteImport } from './routes/credentials'
+import { Route as DistributionNetworkRouteImport } from './routes/distribution-network'
 import { Route as ManufacturersRouteImport } from './routes/manufacturers'
 import { Route as NetworkRouteImport } from './routes/network'
+import { Route as OrganizationRouteImport } from './routes/organization'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as QualityAssuranceRouteImport } from './routes/quality-assurance'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ScientificAffairsRouteImport } from './routes/scientific-affairs'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as SupplyChainRouteImport } from './routes/supply-chain'
 import { Route as TeamRouteImport } from './routes/team'
+import { Route as TermsOfUseRouteImport } from './routes/terms-of-use'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminModuleRouteImport } from './routes/admin.$module'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as NewsIndexRouteImport } from './routes/news.index'
+import { Route as NewsSlugRouteImport } from './routes/news.$slug'
+import { Route as PartnersIndexRouteImport } from './routes/partners.index'
+import { Route as PartnersSlugRouteImport } from './routes/partners.$slug'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 
@@ -31,9 +51,29 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BrandsRoute = BrandsRouteImport.update({
   id: '/brands',
   path: '/brands',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BusinessCooperationRoute = BusinessCooperationRouteImport.update({
+  id: '/business-cooperation',
+  path: '/business-cooperation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersRoute = CareersRouteImport.update({
+  id: '/careers',
+  path: '/careers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientsRoute = ClientsRouteImport.update({
+  id: '/clients',
+  path: '/clients',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompareRoute = CompareRouteImport.update({
@@ -46,6 +86,16 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CredentialsRoute = CredentialsRouteImport.update({
+  id: '/credentials',
+  path: '/credentials',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DistributionNetworkRoute = DistributionNetworkRouteImport.update({
+  id: '/distribution-network',
+  path: '/distribution-network',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ManufacturersRoute = ManufacturersRouteImport.update({
   id: '/manufacturers',
   path: '/manufacturers',
@@ -56,14 +106,84 @@ const NetworkRoute = NetworkRouteImport.update({
   path: '/network',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrganizationRoute = OrganizationRouteImport.update({
+  id: '/organization',
+  path: '/organization',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QualityAssuranceRoute = QualityAssuranceRouteImport.update({
+  id: '/quality-assurance',
+  path: '/quality-assurance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScientificAffairsRoute = ScientificAffairsRouteImport.update({
+  id: '/scientific-affairs',
+  path: '/scientific-affairs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupplyChainRoute = SupplyChainRouteImport.update({
+  id: '/supply-chain',
+  path: '/supply-chain',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TeamRoute = TeamRouteImport.update({
   id: '/team',
   path: '/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsOfUseRoute = TermsOfUseRouteImport.update({
+  id: '/terms-of-use',
+  path: '/terms-of-use',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminModuleRoute = AdminModuleRouteImport.update({
+  id: '/$module',
+  path: '/$module',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const NewsIndexRoute = NewsIndexRouteImport.update({
+  id: '/news/',
+  path: '/news/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsSlugRoute = NewsSlugRouteImport.update({
+  id: '/news/$slug',
+  path: '/news/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnersIndexRoute = PartnersIndexRouteImport.update({
+  id: '/partners/',
+  path: '/partners/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnersSlugRoute = PartnersSlugRouteImport.update({
+  id: '/partners/$slug',
+  path: '/partners/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsIndexRoute = ProductsIndexRouteImport.update({
@@ -80,41 +200,100 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
   '/brands': typeof BrandsRoute
+  '/business-cooperation': typeof BusinessCooperationRoute
+  '/careers': typeof CareersRoute
+  '/clients': typeof ClientsRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
+  '/credentials': typeof CredentialsRoute
+  '/distribution-network': typeof DistributionNetworkRoute
   '/manufacturers': typeof ManufacturersRoute
   '/network': typeof NetworkRoute
+  '/organization': typeof OrganizationRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/quality-assurance': typeof QualityAssuranceRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/scientific-affairs': typeof ScientificAffairsRoute
   '/services': typeof ServicesRoute
+  '/supply-chain': typeof SupplyChainRoute
   '/team': typeof TeamRoute
+  '/terms-of-use': typeof TermsOfUseRoute
+  '/admin/$module': typeof AdminModuleRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/partners/$slug': typeof PartnersSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/news/': typeof NewsIndexRoute
+  '/partners/': typeof PartnersIndexRoute
   '/products/': typeof ProductsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/brands': typeof BrandsRoute
+  '/business-cooperation': typeof BusinessCooperationRoute
+  '/careers': typeof CareersRoute
+  '/clients': typeof ClientsRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
+  '/credentials': typeof CredentialsRoute
+  '/distribution-network': typeof DistributionNetworkRoute
   '/manufacturers': typeof ManufacturersRoute
   '/network': typeof NetworkRoute
+  '/organization': typeof OrganizationRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/quality-assurance': typeof QualityAssuranceRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/scientific-affairs': typeof ScientificAffairsRoute
   '/services': typeof ServicesRoute
+  '/supply-chain': typeof SupplyChainRoute
   '/team': typeof TeamRoute
+  '/terms-of-use': typeof TermsOfUseRoute
+  '/admin/$module': typeof AdminModuleRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/partners/$slug': typeof PartnersSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/admin': typeof AdminIndexRoute
+  '/news': typeof NewsIndexRoute
+  '/partners': typeof PartnersIndexRoute
   '/products': typeof ProductsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
   '/brands': typeof BrandsRoute
+  '/business-cooperation': typeof BusinessCooperationRoute
+  '/careers': typeof CareersRoute
+  '/clients': typeof ClientsRoute
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
+  '/credentials': typeof CredentialsRoute
+  '/distribution-network': typeof DistributionNetworkRoute
   '/manufacturers': typeof ManufacturersRoute
   '/network': typeof NetworkRoute
+  '/organization': typeof OrganizationRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/quality-assurance': typeof QualityAssuranceRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/scientific-affairs': typeof ScientificAffairsRoute
   '/services': typeof ServicesRoute
+  '/supply-chain': typeof SupplyChainRoute
   '/team': typeof TeamRoute
+  '/terms-of-use': typeof TermsOfUseRoute
+  '/admin/$module': typeof AdminModuleRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/news/$slug': typeof NewsSlugRoute
+  '/partners/$slug': typeof PartnersSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/news/': typeof NewsIndexRoute
+  '/partners/': typeof PartnersIndexRoute
   '/products/': typeof ProductsIndexRoute
 }
 export interface FileRouteTypes {
@@ -122,54 +301,130 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/admin'
     | '/brands'
+    | '/business-cooperation'
+    | '/careers'
+    | '/clients'
     | '/compare'
     | '/contact'
+    | '/credentials'
+    | '/distribution-network'
     | '/manufacturers'
     | '/network'
+    | '/organization'
+    | '/privacy-policy'
+    | '/quality-assurance'
+    | '/reset-password'
+    | '/scientific-affairs'
     | '/services'
+    | '/supply-chain'
     | '/team'
+    | '/terms-of-use'
+    | '/admin/$module'
+    | '/admin/users'
+    | '/news/$slug'
+    | '/partners/$slug'
     | '/products/$slug'
+    | '/admin/'
+    | '/news/'
+    | '/partners/'
     | '/products/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/brands'
+    | '/business-cooperation'
+    | '/careers'
+    | '/clients'
     | '/compare'
     | '/contact'
+    | '/credentials'
+    | '/distribution-network'
     | '/manufacturers'
     | '/network'
+    | '/organization'
+    | '/privacy-policy'
+    | '/quality-assurance'
+    | '/reset-password'
+    | '/scientific-affairs'
     | '/services'
+    | '/supply-chain'
     | '/team'
+    | '/terms-of-use'
+    | '/admin/$module'
+    | '/admin/users'
+    | '/news/$slug'
+    | '/partners/$slug'
     | '/products/$slug'
+    | '/admin'
+    | '/news'
+    | '/partners'
     | '/products'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/admin'
     | '/brands'
+    | '/business-cooperation'
+    | '/careers'
+    | '/clients'
     | '/compare'
     | '/contact'
+    | '/credentials'
+    | '/distribution-network'
     | '/manufacturers'
     | '/network'
+    | '/organization'
+    | '/privacy-policy'
+    | '/quality-assurance'
+    | '/reset-password'
+    | '/scientific-affairs'
     | '/services'
+    | '/supply-chain'
     | '/team'
+    | '/terms-of-use'
+    | '/admin/$module'
+    | '/admin/users'
+    | '/news/$slug'
+    | '/partners/$slug'
     | '/products/$slug'
+    | '/admin/'
+    | '/news/'
+    | '/partners/'
     | '/products/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRouteWithChildren
   BrandsRoute: typeof BrandsRoute
+  BusinessCooperationRoute: typeof BusinessCooperationRoute
+  CareersRoute: typeof CareersRoute
+  ClientsRoute: typeof ClientsRoute
   CompareRoute: typeof CompareRoute
   ContactRoute: typeof ContactRoute
+  CredentialsRoute: typeof CredentialsRoute
+  DistributionNetworkRoute: typeof DistributionNetworkRoute
   ManufacturersRoute: typeof ManufacturersRoute
   NetworkRoute: typeof NetworkRoute
+  OrganizationRoute: typeof OrganizationRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  QualityAssuranceRoute: typeof QualityAssuranceRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  ScientificAffairsRoute: typeof ScientificAffairsRoute
   ServicesRoute: typeof ServicesRoute
+  SupplyChainRoute: typeof SupplyChainRoute
   TeamRoute: typeof TeamRoute
+  TermsOfUseRoute: typeof TermsOfUseRoute
+  NewsSlugRoute: typeof NewsSlugRoute
+  PartnersSlugRoute: typeof PartnersSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  NewsIndexRoute: typeof NewsIndexRoute
+  PartnersIndexRoute: typeof PartnersIndexRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
 }
 
@@ -189,11 +444,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/brands': {
       id: '/brands'
       path: '/brands'
       fullPath: '/brands'
       preLoaderRoute: typeof BrandsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/business-cooperation': {
+      id: '/business-cooperation'
+      path: '/business-cooperation'
+      fullPath: '/business-cooperation'
+      preLoaderRoute: typeof BusinessCooperationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers': {
+      id: '/careers'
+      path: '/careers'
+      fullPath: '/careers'
+      preLoaderRoute: typeof CareersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clients': {
+      id: '/clients'
+      path: '/clients'
+      fullPath: '/clients'
+      preLoaderRoute: typeof ClientsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/compare': {
@@ -210,6 +493,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/credentials': {
+      id: '/credentials'
+      path: '/credentials'
+      fullPath: '/credentials'
+      preLoaderRoute: typeof CredentialsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/distribution-network': {
+      id: '/distribution-network'
+      path: '/distribution-network'
+      fullPath: '/distribution-network'
+      preLoaderRoute: typeof DistributionNetworkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/manufacturers': {
       id: '/manufacturers'
       path: '/manufacturers'
@@ -224,6 +521,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NetworkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/organization': {
+      id: '/organization'
+      path: '/organization'
+      fullPath: '/organization'
+      preLoaderRoute: typeof OrganizationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quality-assurance': {
+      id: '/quality-assurance'
+      path: '/quality-assurance'
+      fullPath: '/quality-assurance'
+      preLoaderRoute: typeof QualityAssuranceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scientific-affairs': {
+      id: '/scientific-affairs'
+      path: '/scientific-affairs'
+      fullPath: '/scientific-affairs'
+      preLoaderRoute: typeof ScientificAffairsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services': {
       id: '/services'
       path: '/services'
@@ -231,11 +563,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/supply-chain': {
+      id: '/supply-chain'
+      path: '/supply-chain'
+      fullPath: '/supply-chain'
+      preLoaderRoute: typeof SupplyChainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/team': {
       id: '/team'
       path: '/team'
       fullPath: '/team'
       preLoaderRoute: typeof TeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms-of-use': {
+      id: '/terms-of-use'
+      path: '/terms-of-use'
+      fullPath: '/terms-of-use'
+      preLoaderRoute: typeof TermsOfUseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/$module': {
+      id: '/admin/$module'
+      path: '/$module'
+      fullPath: '/admin/$module'
+      preLoaderRoute: typeof AdminModuleRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/news/': {
+      id: '/news/'
+      path: '/news'
+      fullPath: '/news/'
+      preLoaderRoute: typeof NewsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news/$slug': {
+      id: '/news/$slug'
+      path: '/news/$slug'
+      fullPath: '/news/$slug'
+      preLoaderRoute: typeof NewsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partners/': {
+      id: '/partners/'
+      path: '/partners'
+      fullPath: '/partners/'
+      preLoaderRoute: typeof PartnersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partners/$slug': {
+      id: '/partners/$slug'
+      path: '/partners/$slug'
+      fullPath: '/partners/$slug'
+      preLoaderRoute: typeof PartnersSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products/': {
@@ -255,17 +650,48 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminModuleRoute: typeof AdminModuleRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminModuleRoute: AdminModuleRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AdminRoute: AdminRouteWithChildren,
   BrandsRoute: BrandsRoute,
+  BusinessCooperationRoute: BusinessCooperationRoute,
+  CareersRoute: CareersRoute,
+  ClientsRoute: ClientsRoute,
   CompareRoute: CompareRoute,
   ContactRoute: ContactRoute,
+  CredentialsRoute: CredentialsRoute,
+  DistributionNetworkRoute: DistributionNetworkRoute,
   ManufacturersRoute: ManufacturersRoute,
   NetworkRoute: NetworkRoute,
+  OrganizationRoute: OrganizationRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
+  QualityAssuranceRoute: QualityAssuranceRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  ScientificAffairsRoute: ScientificAffairsRoute,
   ServicesRoute: ServicesRoute,
+  SupplyChainRoute: SupplyChainRoute,
   TeamRoute: TeamRoute,
+  TermsOfUseRoute: TermsOfUseRoute,
+  NewsSlugRoute: NewsSlugRoute,
+  PartnersSlugRoute: PartnersSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  NewsIndexRoute: NewsIndexRoute,
+  PartnersIndexRoute: PartnersIndexRoute,
   ProductsIndexRoute: ProductsIndexRoute,
 }
 export const routeTree = rootRouteImport

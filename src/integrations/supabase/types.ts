@@ -14,46 +14,949 @@ export type Database = {
   }
   public: {
     Tables: {
-      contact_submissions: {
+      admin_invites: {
         Row: {
           created_at: string
           email: string
-          full_name: string
-          id: string
-          inquiry_type: string
-          locale: string
-          message: string
-          organization: string | null
-          phone: string | null
-          product_slug: string | null
-          subject: string
+          role: Database["public"]["Enums"]["app_role"]
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           email: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: []
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor: string | null
+          at: string
+          id: number
+          row_id: string | null
+          table_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor?: string | null
+          at?: string
+          id?: never
+          row_id?: string | null
+          table_name: string
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          at?: string
+          id?: never
+          row_id?: string | null
+          table_name?: string
+        }
+        Relationships: []
+      }
+      clients: {
+        Row: {
+          category: string
+          created_at: string
+          description: NonNullable<Json>
+          id: string
+          logo_path: string | null
+          name: NonNullable<Json>
+          published: boolean
+          sort_order: number
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: NonNullable<Json>
+          id?: string
+          logo_path?: string | null
+          name?: NonNullable<Json>
+          published?: boolean
+          sort_order?: number
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: NonNullable<Json>
+          id?: string
+          logo_path?: string | null
+          name?: NonNullable<Json>
+          published?: boolean
+          sort_order?: number
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      commercial_zones: {
+        Row: {
+          contact: string | null
+          created_at: string
+          description: NonNullable<Json>
+          id: string
+          manager_name: string | null
+          name: NonNullable<Json>
+          published: boolean
+          sort_order: number
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact?: string | null
+          created_at?: string
+          description?: NonNullable<Json>
+          id?: string
+          manager_name?: string | null
+          name?: NonNullable<Json>
+          published?: boolean
+          sort_order?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          contact?: string | null
+          created_at?: string
+          description?: NonNullable<Json>
+          id?: string
+          manager_name?: string | null
+          name?: NonNullable<Json>
+          published?: boolean
+          sort_order?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      company_documents: {
+        Row: {
+          category: string
+          created_at: string
+          description: NonNullable<Json>
+          expiry_date: string | null
+          file_path: string | null
+          id: string
+          issue_date: string | null
+          issuing_authority: NonNullable<Json>
+          language: string
+          published: boolean
+          sort_order: number
+          title: NonNullable<Json>
+          updated_at: string
+          verified: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: NonNullable<Json>
+          expiry_date?: string | null
+          file_path?: string | null
+          id?: string
+          issue_date?: string | null
+          issuing_authority?: NonNullable<Json>
+          language?: string
+          published?: boolean
+          sort_order?: number
+          title?: NonNullable<Json>
+          updated_at?: string
+          verified?: boolean
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: NonNullable<Json>
+          expiry_date?: string | null
+          file_path?: string | null
+          id?: string
+          issue_date?: string | null
+          issuing_authority?: NonNullable<Json>
+          language?: string
+          published?: boolean
+          sort_order?: number
+          title?: NonNullable<Json>
+          updated_at?: string
+          verified?: boolean
+        }
+        Relationships: []
+      }
+      contact_submissions: {
+        Row: {
+          assigned_to: string | null
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          inquiry_type: string
+          internal_notes: string | null
+          locale: string
+          message: string
+          organization: string | null
+          phone: string | null
+          product_slug: string | null
+          status: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string
+          email: string
           full_name: string
           id?: string
           inquiry_type: string
+          internal_notes?: string | null
           locale?: string
           message: string
           organization?: string | null
           phone?: string | null
           product_slug?: string | null
+          status?: string
           subject: string
         }
         Update: {
+          assigned_to?: string | null
           created_at?: string
           email?: string
           full_name?: string
           id?: string
           inquiry_type?: string
+          internal_notes?: string | null
           locale?: string
           message?: string
           organization?: string | null
           phone?: string | null
           product_slug?: string | null
+          status?: string
           subject?: string
+        }
+        Relationships: []
+      }
+      content_blocks: {
+        Row: {
+          body: NonNullable<Json>
+          created_at: string
+          id: string
+          page: string
+          published: boolean
+          sort_order: number
+          title: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          page: string
+          published?: boolean
+          sort_order?: number
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          body?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          page?: string
+          published?: boolean
+          sort_order?: number
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cooperation_requests: {
+        Row: {
+          assigned_to: string | null
+          attachments: string[]
+          created_at: string
+          details: NonNullable<Json>
+          email: string
+          full_name: string
+          id: string
+          internal_notes: string | null
+          kind: string
+          locale: string
+          message: string | null
+          organization: string | null
+          phone: string | null
+          province: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          attachments?: string[]
+          created_at?: string
+          details?: NonNullable<Json>
+          email: string
+          full_name: string
+          id?: string
+          internal_notes?: string | null
+          kind: string
+          locale?: string
+          message?: string | null
+          organization?: string | null
+          phone?: string | null
+          province?: string | null
+          status?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          attachments?: string[]
+          created_at?: string
+          details?: NonNullable<Json>
+          email?: string
+          full_name?: string
+          id?: string
+          internal_notes?: string | null
+          kind?: string
+          locale?: string
+          message?: string | null
+          organization?: string | null
+          phone?: string | null
+          province?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      departments: {
+        Row: {
+          created_at: string
+          id: string
+          name: NonNullable<Json>
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name?: NonNullable<Json>
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: NonNullable<Json>
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      distribution_locations: {
+        Row: {
+          address: NonNullable<Json>
+          city: NonNullable<Json>
+          contact: string | null
+          created_at: string
+          id: string
+          manager: string | null
+          office_type: string
+          province_id: string | null
+          published: boolean
+          representative: string | null
+          sort_order: number
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: NonNullable<Json>
+          city?: NonNullable<Json>
+          contact?: string | null
+          created_at?: string
+          id?: string
+          manager?: string | null
+          office_type?: string
+          province_id?: string | null
+          published?: boolean
+          representative?: string | null
+          sort_order?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: NonNullable<Json>
+          city?: NonNullable<Json>
+          contact?: string | null
+          created_at?: string
+          id?: string
+          manager?: string | null
+          office_type?: string
+          province_id?: string | null
+          published?: boolean
+          representative?: string | null
+          sort_order?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "distribution_locations_province_id_fkey"
+            columns: ["province_id"]
+            isOneToOne: false
+            referencedRelation: "provinces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          category: string
+          created_at: string
+          description: NonNullable<Json>
+          event_date: string | null
+          id: string
+          image_path: string | null
+          location: NonNullable<Json>
+          published: boolean
+          registration_info: NonNullable<Json>
+          sort_order: number
+          title: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: NonNullable<Json>
+          event_date?: string | null
+          id?: string
+          image_path?: string | null
+          location?: NonNullable<Json>
+          published?: boolean
+          registration_info?: NonNullable<Json>
+          sort_order?: number
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: NonNullable<Json>
+          event_date?: string | null
+          id?: string
+          image_path?: string | null
+          location?: NonNullable<Json>
+          published?: boolean
+          registration_info?: NonNullable<Json>
+          sort_order?: number
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      feedback_submissions: {
+        Row: {
+          assigned_to: string | null
+          attachments: string[]
+          created_at: string
+          details: NonNullable<Json>
+          email: string
+          full_name: string
+          id: string
+          internal_notes: string | null
+          kind: string
+          locale: string
+          message: string | null
+          organization: string | null
+          phone: string | null
+          province: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          attachments?: string[]
+          created_at?: string
+          details?: NonNullable<Json>
+          email: string
+          full_name: string
+          id?: string
+          internal_notes?: string | null
+          kind?: string
+          locale?: string
+          message?: string | null
+          organization?: string | null
+          phone?: string | null
+          province?: string | null
+          status?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          attachments?: string[]
+          created_at?: string
+          details?: NonNullable<Json>
+          email?: string
+          full_name?: string
+          id?: string
+          internal_notes?: string | null
+          kind?: string
+          locale?: string
+          message?: string | null
+          organization?: string | null
+          phone?: string | null
+          province?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      job_applications: {
+        Row: {
+          assigned_to: string | null
+          attachments: string[]
+          created_at: string
+          details: NonNullable<Json>
+          email: string
+          full_name: string
+          id: string
+          internal_notes: string | null
+          kind: string
+          locale: string
+          message: string | null
+          organization: string | null
+          phone: string | null
+          province: string | null
+          status: string
+          vacancy_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          attachments?: string[]
+          created_at?: string
+          details?: NonNullable<Json>
+          email: string
+          full_name: string
+          id?: string
+          internal_notes?: string | null
+          kind?: string
+          locale?: string
+          message?: string | null
+          organization?: string | null
+          phone?: string | null
+          province?: string | null
+          status?: string
+          vacancy_id?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          attachments?: string[]
+          created_at?: string
+          details?: NonNullable<Json>
+          email?: string
+          full_name?: string
+          id?: string
+          internal_notes?: string | null
+          kind?: string
+          locale?: string
+          message?: string | null
+          organization?: string | null
+          phone?: string | null
+          province?: string | null
+          status?: string
+          vacancy_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_applications_vacancy_id_fkey"
+            columns: ["vacancy_id"]
+            isOneToOne: false
+            referencedRelation: "job_vacancies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_vacancies: {
+        Row: {
+          created_at: string
+          deadline: string | null
+          department: NonNullable<Json>
+          description: NonNullable<Json>
+          employment_type: string
+          id: string
+          location: NonNullable<Json>
+          published: boolean
+          requirements: NonNullable<Json>
+          sort_order: number
+          title: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deadline?: string | null
+          department?: NonNullable<Json>
+          description?: NonNullable<Json>
+          employment_type?: string
+          id?: string
+          location?: NonNullable<Json>
+          published?: boolean
+          requirements?: NonNullable<Json>
+          sort_order?: number
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deadline?: string | null
+          department?: NonNullable<Json>
+          description?: NonNullable<Json>
+          employment_type?: string
+          id?: string
+          location?: NonNullable<Json>
+          published?: boolean
+          requirements?: NonNullable<Json>
+          sort_order?: number
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      news_articles: {
+        Row: {
+          author: string | null
+          body: NonNullable<Json>
+          category: string
+          created_at: string
+          excerpt: NonNullable<Json>
+          id: string
+          image_path: string | null
+          published: boolean
+          published_at: string
+          slug: string
+          sort_order: number
+          title: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author?: string | null
+          body?: NonNullable<Json>
+          category?: string
+          created_at?: string
+          excerpt?: NonNullable<Json>
+          id?: string
+          image_path?: string | null
+          published?: boolean
+          published_at?: string
+          slug: string
+          sort_order?: number
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          author?: string | null
+          body?: NonNullable<Json>
+          category?: string
+          created_at?: string
+          excerpt?: NonNullable<Json>
+          id?: string
+          image_path?: string | null
+          published?: boolean
+          published_at?: string
+          slug?: string
+          sort_order?: number
+          title?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          full_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      provinces: {
+        Row: {
+          contact: string | null
+          coverage: NonNullable<Json>
+          created_at: string
+          id: string
+          name: NonNullable<Json>
+          representative: string | null
+          sort_order: number
+          status: string
+          updated_at: string
+          zone_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          contact?: string | null
+          coverage?: NonNullable<Json>
+          created_at?: string
+          id: string
+          name?: NonNullable<Json>
+          representative?: string | null
+          sort_order?: number
+          status?: string
+          updated_at?: string
+          zone_id?: string | null
+        }
+        Update: {
+          contact?: string | null
+          coverage?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          name?: NonNullable<Json>
+          representative?: string | null
+          sort_order?: number
+          status?: string
+          updated_at?: string
+          zone_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provinces_zone_id_fkey"
+            columns: ["zone_id"]
+            isOneToOne: false
+            referencedRelation: "commercial_zones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quality_reports: {
+        Row: {
+          assigned_to: string | null
+          attachments: string[]
+          created_at: string
+          details: NonNullable<Json>
+          email: string
+          full_name: string
+          id: string
+          internal_notes: string | null
+          kind: string
+          locale: string
+          message: string | null
+          organization: string | null
+          phone: string | null
+          province: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          attachments?: string[]
+          created_at?: string
+          details?: NonNullable<Json>
+          email: string
+          full_name: string
+          id?: string
+          internal_notes?: string | null
+          kind: string
+          locale?: string
+          message?: string | null
+          organization?: string | null
+          phone?: string | null
+          province?: string | null
+          status?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          attachments?: string[]
+          created_at?: string
+          details?: NonNullable<Json>
+          email?: string
+          full_name?: string
+          id?: string
+          internal_notes?: string | null
+          kind?: string
+          locale?: string
+          message?: string | null
+          organization?: string | null
+          phone?: string | null
+          province?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          created_at: string
+          key: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          key: string
+          updated_at?: string
+          value?: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
+      staff_members: {
+        Row: {
+          bio: NonNullable<Json>
+          created_at: string
+          department_id: string | null
+          email: string | null
+          id: string
+          job_title: NonNullable<Json>
+          level: string
+          name: NonNullable<Json>
+          parent_id: string | null
+          phone: string | null
+          photo_path: string | null
+          published: boolean
+          responsibilities: NonNullable<Json>
+          sort_order: number
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: NonNullable<Json>
+          created_at?: string
+          department_id?: string | null
+          email?: string | null
+          id?: string
+          job_title?: NonNullable<Json>
+          level?: string
+          name?: NonNullable<Json>
+          parent_id?: string | null
+          phone?: string | null
+          photo_path?: string | null
+          published?: boolean
+          responsibilities?: NonNullable<Json>
+          sort_order?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          bio?: NonNullable<Json>
+          created_at?: string
+          department_id?: string | null
+          email?: string | null
+          id?: string
+          job_title?: NonNullable<Json>
+          level?: string
+          name?: NonNullable<Json>
+          parent_id?: string | null
+          phone?: string | null
+          photo_path?: string | null
+          published?: boolean
+          responsibilities?: NonNullable<Json>
+          sort_order?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_members_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_members_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "staff_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      testimonials: {
+        Row: {
+          author: string
+          created_at: string
+          id: string
+          organization: string | null
+          permission_granted: boolean
+          photo_path: string | null
+          position: NonNullable<Json>
+          published: boolean
+          quote: NonNullable<Json>
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author?: string
+          created_at?: string
+          id?: string
+          organization?: string | null
+          permission_granted?: boolean
+          photo_path?: string | null
+          position?: NonNullable<Json>
+          published?: boolean
+          quote?: NonNullable<Json>
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          author?: string
+          created_at?: string
+          id?: string
+          organization?: string | null
+          permission_granted?: boolean
+          photo_path?: string | null
+          position?: NonNullable<Json>
+          published?: boolean
+          quote?: NonNullable<Json>
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -62,10 +965,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_manage: { Args: { _module: string }; Returns: boolean }
+      can_view: { Args: { _module: string }; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role:
+        | "super_admin"
+        | "executive"
+        | "content_manager"
+        | "product_manager"
+        | "hr_manager"
+        | "distribution_manager"
+        | "qa_manager"
+        | "customer_service"
+        | "reviewer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -192,6 +1112,18 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: [
+        "super_admin",
+        "executive",
+        "content_manager",
+        "product_manager",
+        "hr_manager",
+        "distribution_manager",
+        "qa_manager",
+        "customer_service",
+        "reviewer",
+      ],
+    },
   },
 } as const

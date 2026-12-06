@@ -1,0 +1,109 @@
+import { useMutation } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { BadgeCheck, FileText, Loader2, Search } from "lucide-react";
+import { useState } from "react";
+import { Badge, EmptyState, inputClass } from "@/components/site/Cms";
+import { Reveal } from "@/components/site/Reveal";
+import { CtaBand, PageHero } from "@/components/site/Sections";
+import { company } from "@/data/company";
+import { pg } from "@/data/pages";
+import { ui } from "@/data/ui";
+import { expiryState, useContent, useDate, useTx, type CompanyDocument } from "@/lib/cms";
+import { getDocumentUrl } from "@/lib/forms.functions";
+import { useI18n } from "@/lib/i18n";
+import { seo } from "@/lib/seo";
+
+export const Route = createFileRoute("/credentials")({
+  head: () => seo("Company Credentials — Afghan Tolo Trading Company", "Registration, licences and official documents of Afghan Tolo Trading Company, a registered and licensed pharmaceutical trading company in Afghanistan since 2004."),
+  component: CredentialsPage,
+});
+
+function DocumentCard({ doc }: { doc: CompanyDocument }) {
+  const { tr } = useI18n();
+  const tx = useTx();
+  const date = useDate();
+  const fetchUrl = useServerFn(getDocumentUrl);
+  const open = useMutation({
+    mutationFn: () => fetchUrl({ data: { id: doc.id } }),
+    onSuccess: (r) => { if (r.url) window.open(r.url, "_blank", "noopener"); },
+  });
+  const state = expiryState(doc.expiry_date);
+  return (
+    <article className="card-lift flex h-full flex-col rounded-3xl border bg-card p-6 shadow-soft">
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-accent-foreground"><FileText className="size-6" aria-hidden="true" /></span>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Badge tone="good"><BadgeCheck className="me-1 size-3.5" aria-hidden="true" />{tr(pg.credentials.verified)}</Badge>
+          {state === "expiring" && <Badge tone="info">{tr(pg.credentials.expiring)}</Badge>}
+          {state === "expired" && <Badge tone="bad">{tr(pg.credentials.expired)}</Badge>}
+        </div>
+      </div>
+      <p className="mt-5 text-xs font-bold tracking-wider text-accent-foreground uppercase">{tr(pg.credentials.categories[doc.category] ?? pg.credentials.categories["other"]!)}</p>
+      <h3 className="mt-2 text-xl font-semibold">{tx(doc.title)}</h3>
+      {tx(doc.description) && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{tx(doc.description)}</p>}
+      <dl className="mt-5 space-y-1.5 text-sm">
+        {tx(doc.issuing_authority) && <div className="flex gap-2"><dt className="text-muted-foreground">{tr(pg.credentials.issuedBy)}:</dt><dd className="font-semibold text-heading">{tx(doc.issuing_authority)}</dd></div>}
+        {doc.issue_date && <div className="flex gap-2"><dt className="text-muted-foreground">{tr(pg.credentials.issued)}:</dt><dd className="font-semibold text-heading">{date(doc.issue_date)}</dd></div>}
+        {doc.expiry_date && <div className="flex gap-2"><dt className="text-muted-foreground">{tr(pg.credentials.expires)}:</dt><dd className="font-semibold text-heading">{date(doc.expiry_date)}</dd></div>}
+      </dl>
+      {doc.file_path && (
+        <button type="button" className="btn btn-outline mt-auto self-start" style={{ marginTop: "1.5rem" }} disabled={open.isPending} onClick={() => open.mutate()}>
+          {open.isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+          {tr(pg.common.view)}
+        </button>
+      )}
+      {open.data && !open.data.url && <p role="alert" className="mt-3 text-sm text-destructive">{tr(pg.credentials.unavailable)}</p>}
+    </article>
+  );
+}
+
+function CredentialsPage() {
+  const { tr, num } = useI18n();
+  const tx = useTx();
+  const { rows, loading } = useContent("company_documents");
+  const [q, setQ] = useState("");
+  const [category, setCategory] = useState("");
+  const categories = [...new Set(rows.map((d) => d.category))];
+  const needle = q.trim().toLowerCase();
+  const shown = rows.filter((d) => (!category || d.category === category) && (!needle || `${tx(d.title)} ${tx(d.issuing_authority)} ${tx(d.description)}`.toLowerCase().includes(needle)));
+  return (
+    <>
+      <PageHero eyebrow={pg.credentials.eyebrow} title={pg.credentials.title} lead={pg.credentials.lead}>
+        <p className="mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-bold text-ink-foreground">
+          <BadgeCheck className="size-4 text-brand" aria-hidden="true" />
+          {tr(ui.home.since)} {num(company.founded)}
+        </p>
+      </PageHero>
+      <section className="container-page mt-16">
+        {rows.length > 0 && (
+          <div className="mb-8 grid gap-3 sm:grid-cols-[1fr_16rem]">
+            <label className="relative block">
+              <span className="sr-only">{tr(pg.common.search)}</span>
+              <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr(pg.common.search)} className={`${inputClass} ps-12`} />
+            </label>
+            <select aria-label={tr(pg.partners.category)} value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
+              <option value="">{tr(pg.common.all)}</option>
+              {categories.map((c) => <option key={c} value={c}>{tr(pg.credentials.categories[c] ?? pg.credentials.categories["other"]!)}</option>)}
+            </select>
+          </div>
+        )}
+        {loading ? (
+          <p className="py-10 text-center text-muted-foreground">{tr(pg.common.loading)}</p>
+        ) : rows.length === 0 ? (
+          <EmptyState title={pg.credentials.empty} text={pg.credentials.emptyText}>
+            <Link to="/contact" search={{ type: "general" }} className="btn btn-primary mt-7">{tr(ui.cta.contact)}</Link>
+          </EmptyState>
+        ) : shown.length === 0 ? (
+          <p className="py-10 text-center text-muted-foreground">{tr(pg.common.noResults)}</p>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {shown.map((d, i) => <Reveal key={d.id} delay={(i % 3) * 70}><DocumentCard doc={d} /></Reveal>)}
+          </div>
+        )}
+      </section>
+      <CtaBand type="general" />
+    </>
+  );
+}
