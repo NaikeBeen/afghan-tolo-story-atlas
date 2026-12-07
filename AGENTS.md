@@ -53,4 +53,5 @@ use the editor.
 - Public forms are defined once in `src/lib/forms.ts`; `submitForm` validates with that definition and inserts with the admin client; submission tables have no visitor policies. Why: page and server checks cannot drift, and submissions stay private.
 - Access rules live in the database functions `can_manage(module)` / `can_view(module)`; `src/lib/admin-config.ts` mirrors them only to hide controls. Why: the panel must never be the only protection.
 - All files go in the `private` storage bucket; the first folder is the module (`careers`, `cooperation`, `quality`, `content`) and `media/` holds published images read through signed links. Why: the workspace blocks public buckets and CVs must stay private.
+- Public image links are issued server-side only after an anonymous content query confirms a published reference; storage reads require a caller-bound staff role and `can_view(module)`. Why: a media folder alone must never make drafts or unattached uploads public.
 - The site has no maps; provinces are a searchable list grouped by zone. Why: the user confirmed this over the client brief.

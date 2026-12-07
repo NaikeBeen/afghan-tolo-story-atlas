@@ -1,8 +1,7 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import type { L } from "@/data/types";
-import { supabase } from "@/integrations/supabase/client";
 import type { PublicTable } from "./cms.schema";
-import { listPublic } from "./forms.functions";
+import { getPublishedMediaUrl, listPublic } from "./forms.functions";
 import { useI18n } from "./i18n";
 
 /** Text entered in the management panel; any language may still be empty. */
@@ -64,10 +63,10 @@ export function useMediaUrl(path: string | null | undefined) {
   const query = useQuery({
     queryKey: ["media", path],
     enabled: !!path,
-    staleTime: 50 * 60_000,
+    staleTime: 4 * 60_000,
     queryFn: async () => {
-      const { data } = await supabase.storage.from("private").createSignedUrl(path ?? "", 3600);
-      return data?.signedUrl ?? null;
+      const { url } = await getPublishedMediaUrl({ data: { path: path ?? "" } });
+      return url;
     },
   });
   return query.data ?? null;

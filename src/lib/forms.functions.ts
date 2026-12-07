@@ -93,6 +93,14 @@ export const getArticle = createServerFn({ method: "GET" })
     return { json: JSON.stringify(row ?? null) };
   });
 
+/** Only images referenced by visitor-visible content receive a temporary link. */
+export const getPublishedMediaUrl = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => z.object({ path: z.string().min(1).max(500) }).parse(data))
+  .handler(async ({ data }) => {
+    const { publishedMediaUrl } = await import("./media.server");
+    return { url: await publishedMediaUrl(publicClient(), await admin(), data.path) };
+  });
+
 /** A short-lived link to a document, only when it is published and verified. */
 export const getDocumentUrl = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => z.object({ id: z.string().uuid() }).parse(data))
