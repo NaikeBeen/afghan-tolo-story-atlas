@@ -29,6 +29,20 @@
       "when": 1796882339019,
       "tag": "0003_form_references_routing_public_submit",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796883164445,
+      "tag": "0004_limit_public_settings_and_bind_visitor_uploads",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796883211514,
+      "tag": "0005_split_visitor_upload_policy",
+      "breakpoints": true
     }
   ]
 }

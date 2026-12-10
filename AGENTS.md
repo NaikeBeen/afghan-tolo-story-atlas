@@ -57,3 +57,5 @@ use the editor.
 - All files go in the `private` storage bucket; the first folder is the module (`careers`, `cooperation`, `quality`, `content`) and `media/` holds published images read through signed links. Why: the workspace blocks public buckets and CVs must stay private.
 - Public image links are issued server-side only after an anonymous content query confirms a published reference; storage reads require a caller-bound staff role and `can_view(module)`. Why: a media folder alone must never make drafts or unattached uploads public.
 - The site has no maps; provinces are a searchable list grouped by zone. Why: the user confirmed this over the client brief.
+- Visitors read `site_settings` rows only for keys on the allowlist in its visitor read policy; a new public key in `SETTING_KEYS` needs a migration adding it there. Why: a setting is private to staff unless it was deliberately made public.
+- Form attachment inserts are split by role: signed-in callers must own the file (`owner_id = auth.uid()`), visitors may add only unowned files; both only at `<module>/uploads/<uuid>.<ext>`. Why: nobody may add a file under another person's name.
