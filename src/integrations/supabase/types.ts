@@ -196,7 +196,9 @@ export type Database = {
       contact_submissions: {
         Row: {
           assigned_to: string | null
+          client_token: string | null
           created_at: string
+          department: string | null
           email: string
           full_name: string
           id: string
@@ -204,16 +206,20 @@ export type Database = {
           internal_notes: string | null
           locale: string
           message: string
+          notified_at: string | null
           organization: string | null
           phone: string | null
           product_slug: string | null
+          reference: string
           status: string
           subject: string
         }
         ComputedFields: never
         Insert: {
           assigned_to?: string | null
+          client_token?: string | null
           created_at?: string
+          department?: string | null
           email: string
           full_name: string
           id?: string
@@ -221,15 +227,19 @@ export type Database = {
           internal_notes?: string | null
           locale?: string
           message: string
+          notified_at?: string | null
           organization?: string | null
           phone?: string | null
           product_slug?: string | null
+          reference?: string
           status?: string
           subject: string
         }
         Update: {
           assigned_to?: string | null
+          client_token?: string | null
           created_at?: string
+          department?: string | null
           email?: string
           full_name?: string
           id?: string
@@ -237,9 +247,11 @@ export type Database = {
           internal_notes?: string | null
           locale?: string
           message?: string
+          notified_at?: string | null
           organization?: string | null
           phone?: string | null
           product_slug?: string | null
+          reference?: string
           status?: string
           subject?: string
         }
@@ -283,7 +295,9 @@ export type Database = {
         Row: {
           assigned_to: string | null
           attachments: string[]
+          client_token: string | null
           created_at: string
+          department: string | null
           details: NonNullable<Json>
           email: string
           full_name: string
@@ -292,16 +306,20 @@ export type Database = {
           kind: string
           locale: string
           message: string | null
+          notified_at: string | null
           organization: string | null
           phone: string | null
           province: string | null
+          reference: string
           status: string
         }
         ComputedFields: never
         Insert: {
           assigned_to?: string | null
           attachments?: string[]
+          client_token?: string | null
           created_at?: string
+          department?: string | null
           details?: NonNullable<Json>
           email: string
           full_name: string
@@ -310,15 +328,19 @@ export type Database = {
           kind: string
           locale?: string
           message?: string | null
+          notified_at?: string | null
           organization?: string | null
           phone?: string | null
           province?: string | null
+          reference?: string
           status?: string
         }
         Update: {
           assigned_to?: string | null
           attachments?: string[]
+          client_token?: string | null
           created_at?: string
+          department?: string | null
           details?: NonNullable<Json>
           email?: string
           full_name?: string
@@ -327,9 +349,11 @@ export type Database = {
           kind?: string
           locale?: string
           message?: string | null
+          notified_at?: string | null
           organization?: string | null
           phone?: string | null
           province?: string | null
+          reference?: string
           status?: string
         }
         Relationships: []
@@ -466,7 +490,9 @@ export type Database = {
         Row: {
           assigned_to: string | null
           attachments: string[]
+          client_token: string | null
           created_at: string
+          department: string | null
           details: NonNullable<Json>
           email: string
           full_name: string
@@ -475,16 +501,20 @@ export type Database = {
           kind: string
           locale: string
           message: string | null
+          notified_at: string | null
           organization: string | null
           phone: string | null
           province: string | null
+          reference: string
           status: string
         }
         ComputedFields: never
         Insert: {
           assigned_to?: string | null
           attachments?: string[]
+          client_token?: string | null
           created_at?: string
+          department?: string | null
           details?: NonNullable<Json>
           email: string
           full_name: string
@@ -493,15 +523,19 @@ export type Database = {
           kind?: string
           locale?: string
           message?: string | null
+          notified_at?: string | null
           organization?: string | null
           phone?: string | null
           province?: string | null
+          reference?: string
           status?: string
         }
         Update: {
           assigned_to?: string | null
           attachments?: string[]
+          client_token?: string | null
           created_at?: string
+          department?: string | null
           details?: NonNullable<Json>
           email?: string
           full_name?: string
@@ -510,10 +544,37 @@ export type Database = {
           kind?: string
           locale?: string
           message?: string | null
+          notified_at?: string | null
           organization?: string | null
           phone?: string | null
           province?: string | null
+          reference?: string
           status?: string
+        }
+        Relationships: []
+      }
+      form_routing: {
+        Row: {
+          created_at: string
+          department: string
+          form: string
+          recipient_email: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          department: string
+          form: string
+          recipient_email?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          department?: string
+          form?: string
+          recipient_email?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -521,7 +582,9 @@ export type Database = {
         Row: {
           assigned_to: string | null
           attachments: string[]
+          client_token: string | null
           created_at: string
+          department: string | null
           details: NonNullable<Json>
           email: string
           full_name: string
@@ -530,9 +593,11 @@ export type Database = {
           kind: string
           locale: string
           message: string | null
+          notified_at: string | null
           organization: string | null
           phone: string | null
           province: string | null
+          reference: string
           status: string
           vacancy_id: string | null
         }
@@ -540,7 +605,9 @@ export type Database = {
         Insert: {
           assigned_to?: string | null
           attachments?: string[]
+          client_token?: string | null
           created_at?: string
+          department?: string | null
           details?: NonNullable<Json>
           email: string
           full_name: string
@@ -549,16 +616,20 @@ export type Database = {
           kind?: string
           locale?: string
           message?: string | null
+          notified_at?: string | null
           organization?: string | null
           phone?: string | null
           province?: string | null
+          reference?: string
           status?: string
           vacancy_id?: string | null
         }
         Update: {
           assigned_to?: string | null
           attachments?: string[]
+          client_token?: string | null
           created_at?: string
+          department?: string | null
           details?: NonNullable<Json>
           email?: string
           full_name?: string
@@ -567,9 +638,11 @@ export type Database = {
           kind?: string
           locale?: string
           message?: string | null
+          notified_at?: string | null
           organization?: string | null
           phone?: string | null
           province?: string | null
+          reference?: string
           status?: string
           vacancy_id?: string | null
         }
@@ -752,7 +825,9 @@ export type Database = {
         Row: {
           assigned_to: string | null
           attachments: string[]
+          client_token: string | null
           created_at: string
+          department: string | null
           details: NonNullable<Json>
           email: string
           full_name: string
@@ -761,16 +836,20 @@ export type Database = {
           kind: string
           locale: string
           message: string | null
+          notified_at: string | null
           organization: string | null
           phone: string | null
           province: string | null
+          reference: string
           status: string
         }
         ComputedFields: never
         Insert: {
           assigned_to?: string | null
           attachments?: string[]
+          client_token?: string | null
           created_at?: string
+          department?: string | null
           details?: NonNullable<Json>
           email: string
           full_name: string
@@ -779,15 +858,19 @@ export type Database = {
           kind: string
           locale?: string
           message?: string | null
+          notified_at?: string | null
           organization?: string | null
           phone?: string | null
           province?: string | null
+          reference?: string
           status?: string
         }
         Update: {
           assigned_to?: string | null
           attachments?: string[]
+          client_token?: string | null
           created_at?: string
+          department?: string | null
           details?: NonNullable<Json>
           email?: string
           full_name?: string
@@ -796,9 +879,11 @@ export type Database = {
           kind?: string
           locale?: string
           message?: string | null
+          notified_at?: string | null
           organization?: string | null
           phone?: string | null
           province?: string | null
+          reference?: string
           status?: string
         }
         Relationships: []
@@ -973,6 +1058,18 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      new_reference: { Args: Record<PropertyKey, never>; Returns: string }
+      submit_public_form: {
+        Args: {
+          _attachments?: string[]
+          _form: string
+          _locale: string
+          _ref?: string
+          _token?: string
+          _values: Json
+        }
+        Returns: string
       }
     }
     Enums: {

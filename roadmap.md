@@ -9,7 +9,13 @@ Decisions: site stays map-free (province list instead of maps); first administra
 - Management panel at /admin: dashboard, content sections, inboxes with status/notes/export, users & roles
 - Grouped menu, footer legal links, homepage credibility cards and latest news
 
+- Final client corrections (Dec 10): data and forms load without server secrets (Vercel), distribution figures split into planned structure vs current operations, central 34-province list, organizational chart fallback and status legend, loading/empty/error states, reference numbers, department routing, panel search
+
 ## Open
+- Published images and document downloads still need the server part (works on Lovable hosting; on Vercel they need a server with the backend keys)
+- Exact headquarters address, business hours, social links, extra phone/email/WhatsApp — company enters them under Contact & site settings
+- Zone-to-province grouping is the provisional planned structure; company confirms or edits it in the panel
+- Management panel not yet tested signed in (first administrator account must be created by the company)
 - Products, categories, brands and manufacturers managed from the panel (catalog still lives in code); extra product fields (registration number, storage, indications) wait on verified data
 - Downloadable PDF product catalog
 - Language-specific URLs and hreflang (language is currently a saved preference); panel is English-only

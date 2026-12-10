@@ -1,7 +1,9 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import type { L } from "@/data/types";
-import type { PublicTable } from "./cms.schema";
-import { getPublishedMediaUrl, listPublic } from "./forms.functions";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+import { TABLE_ORDER, VISIBLE_WHEN, type PublicTable } from "./cms.schema";
+import { getPublishedMediaUrl } from "./forms.functions";
 import { useI18n } from "./i18n";
 
 /** Text entered in the management panel; any language may still be empty. */
@@ -28,17 +30,41 @@ interface Tables {
   events: EventItem; news_articles: NewsArticle; job_vacancies: Vacancy; content_blocks: ContentBlock; site_settings: SiteSetting;
 }
 
+/** How long a read may take before the page shows an error with a retry button. */
+export const READ_TIMEOUT_MS = 12_000;
+
+/**
+ * Reads the rows visitors may see, straight from the browser with the public key.
+ * The database decides what is visible; the filters below also hide drafts from signed-in staff.
+ */
+export async function readPublic<T extends PublicTable>(table: T, slug?: string): Promise<Tables[T][]> {
+  const order = TABLE_ORDER[table] ?? { column: "sort_order", ascending: true };
+  let query = (supabase as unknown as SupabaseClient).from(table).select("*");
+  for (const column of VISIBLE_WHEN[table] ?? []) query = query.eq(column, true);
+  if (table === "news_articles") query = query.lte("published_at", new Date().toISOString());
+  if (slug) query = query.eq("slug", slug);
+  const { data, error } = await query.order(order.column, { ascending: order.ascending }).limit(500).abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS)).retry(false);
+  if (error) throw new Error(`${table} could not be read: ${error.message}`);
+  return (data ?? []) as Tables[T][];
+}
+
 export const contentQuery = <T extends PublicTable>(table: T) =>
   queryOptions({
     queryKey: ["content", table],
-    queryFn: async () => JSON.parse((await listPublic({ data: { table } })).json) as Tables[T][],
+    queryFn: () => readPublic(table),
     staleTime: 60_000,
+    // One quick second attempt; the client's own slower retries are off so a failure shows within seconds.
+    retry: 1,
+    retryDelay: 800,
   });
 
-/** Published rows of a content table. Empty until the company adds content in the panel. */
+/**
+ * Published rows of a content table. Empty until the company adds content in the panel.
+ * `loading` ends when the read completes, fails or times out; `failed` offers `retry`.
+ */
 export function useContent<T extends PublicTable>(table: T) {
   const query = useQuery(contentQuery(table));
-  return { rows: query.data ?? [], loading: query.isPending };
+  return { rows: query.data ?? [], loading: query.isPending, failed: query.isError, retry: () => void query.refetch() };
 }
 
 /** Picks the visitor's language, falling back to another language that has text. */

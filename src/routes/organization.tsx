@@ -30,7 +30,14 @@ function Avatar({ member, className }: { member: StaffMember; className?: string
 function OrganizationPage() {
   const { tr } = useI18n();
   const tx = useTx();
-  const staff = useContent("staff_members").rows;
+  const staffQ = useContent("staff_members");
+  // The two confirmed leaders always appear, even when the staff list cannot be read.
+  const verified: StaffMember[] = leaders.map((leader, i) => ({
+    id: leader.id, sort_order: i, name: leader.name, job_title: leader.role, department_id: null,
+    parent_id: i > 0 ? (leaders[0]?.id ?? null) : null, level: i === 0 ? "chairman" : "vice_chairman", status: "active",
+    responsibilities: null, bio: null, email: null, phone: null, photo_path: null,
+  }));
+  const staff = staffQ.rows.length > 0 ? staffQ.rows : staffQ.loading ? [] : verified;
   const departments = useContent("departments").rows;
   const [q, setQ] = useState("");
   const [dept, setDept] = useState("");
@@ -51,7 +58,7 @@ function OrganizationPage() {
         <span className="block truncate font-display text-lg font-semibold text-heading">{label(m)}</span>
         <span className="block truncate text-sm text-muted-foreground">{tx(m.job_title)}</span>
       </span>
-      {m.status !== "active" && <Badge tone="muted">{tr(pg.org.status[m.status] ?? pg.org.status["planned"]!)}</Badge>}
+      <Badge tone={m.status === "active" ? "good" : "muted"}>{tr(pg.org.status[m.status] ?? pg.org.status["planned"]!)}</Badge>
     </button>
   );
 
@@ -118,11 +125,26 @@ function OrganizationPage() {
               </select>
             )}
           </div>
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground" aria-label={tr(pg.common.legend)}>
+            {["active", "vacant", "planned"].map((s) => (
+              <li key={s} className="flex items-center gap-2">
+                <Badge tone={s === "active" ? "good" : "muted"}>{tr(pg.org.status[s]!)}</Badge>
+                {tr(pg.org.statusNotes[s]!)}
+              </li>
+            ))}
+          </ul>
           <div className="mt-8 max-w-3xl">
-            {filtering ? (
+            {staffQ.loading ? (
+              <div role="status" aria-label={tr(pg.common.loading)} className="space-y-3">
+                {[0, 1].map((i) => <div key={i} className={cn("h-[5.5rem] animate-pulse rounded-2xl border bg-card motion-reduce:animate-none", i === 1 && "ms-11 md:ms-16")} />)}
+              </div>
+            ) : filtering ? (
               matches.length === 0 ? <p className="py-8 text-muted-foreground">{tr(pg.common.noResults)}</p> : <ul className="space-y-3">{matches.map((m) => <li key={m.id}>{card(m)}</li>)}</ul>
             ) : (
               <ul className="space-y-3">{childrenOf(null).map(branch)}</ul>
+            )}
+            {!staffQ.loading && staff.length <= leaders.length && (
+              <p className="mt-6 rounded-2xl border border-dashed bg-card p-5 leading-relaxed text-muted-foreground">{tr(pg.org.moreSoon)}</p>
             )}
           </div>
         </div>

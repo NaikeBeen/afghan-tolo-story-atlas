@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { BadgeCheck, FileText, Loader2, Search } from "lucide-react";
 import { useState } from "react";
-import { Badge, EmptyState, inputClass } from "@/components/site/Cms";
+import { Badge, EmptyState, LoadError, LoadingCards, inputClass } from "@/components/site/Cms";
 import { Reveal } from "@/components/site/Reveal";
 import { CtaBand, PageHero } from "@/components/site/Sections";
 import { company } from "@/data/company";
@@ -61,7 +61,7 @@ function DocumentCard({ doc }: { doc: CompanyDocument }) {
 function CredentialsPage() {
   const { tr, num } = useI18n();
   const tx = useTx();
-  const { rows, loading } = useContent("company_documents");
+  const { rows, loading, failed, retry } = useContent("company_documents");
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
   const categories = [...new Set(rows.map((d) => d.category))];
@@ -90,9 +90,12 @@ function CredentialsPage() {
           </div>
         )}
         {loading ? (
-          <p className="py-10 text-center text-muted-foreground">{tr(pg.common.loading)}</p>
+          <LoadingCards />
+        ) : failed ? (
+          <LoadError retry={retry} />
         ) : rows.length === 0 ? (
           <EmptyState title={pg.credentials.empty} text={pg.credentials.emptyText}>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">{tr(pg.credentials.requestDoc)}</p>
             <Link to="/contact" search={{ type: "general" }} className="btn btn-primary mt-7">{tr(ui.cta.contact)}</Link>
           </EmptyState>
         ) : shown.length === 0 ? (

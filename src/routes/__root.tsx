@@ -17,7 +17,8 @@ import { CompareBar } from "@/components/site/CompareBar";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { CompareProvider } from "@/lib/compare";
-import { LanguageProvider } from "@/lib/i18n";
+import { ui } from "@/data/ui";
+import { LanguageProvider, useI18n } from "@/lib/i18n";
 
 // Runs before paint so the saved theme and text direction apply without a flash.
 const bootScript = `try{var d=document.documentElement,t=localStorage.getItem("at-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))d.classList.add("dark");var l=localStorage.getItem("at-lang");if(l==="fa"||l==="ps"){d.lang=l;d.dir="rtl"}}catch(e){}`;
@@ -141,6 +142,15 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function SkipLink() {
+  const { tr } = useI18n();
+  return (
+    <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-ink-foreground">
+      {tr(ui.a11y.skip)}
+    </a>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -149,9 +159,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LanguageProvider>
         <CompareProvider>
-          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-ink-foreground">
-            Skip to content
-          </a>
+          <SkipLink />
           <Header />
           <main id="main">
             <Outlet />

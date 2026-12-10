@@ -37,14 +37,14 @@ function PartnersPage() {
           </select>
         </div>
         {shown.length === 0 && <p className="py-12 text-center text-muted-foreground">{tr(pg.common.noResults)}</p>}
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
           {shown.map((m, i) => {
             const count = productsByManufacturer(m.id).length;
             return (
               <Reveal key={m.id} delay={(i % 2) * 100}>
-                <Link to="/partners/$slug" params={{ slug: m.id }} className="group card-lift flex h-full flex-col rounded-[2rem] border bg-card p-8 shadow-soft">
-                  <span className="flex items-center justify-between gap-4">
-                    <span className="font-display text-3xl font-semibold text-heading" dir="ltr">{m.name}</span>
+                <Link to="/partners/$slug" params={{ slug: m.id }} className="group card-lift flex h-full flex-col rounded-[2rem] border bg-card p-6 shadow-soft sm:p-8">
+                  <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                    <span className="min-w-0 font-display text-3xl font-semibold break-words text-heading" dir="ltr">{m.name}</span>
                     <span className="rounded-full bg-brand-soft px-4 py-1.5 text-sm font-bold text-accent-foreground">{tr(countries[m.country])}</span>
                   </span>
                   <span className="mt-4 block leading-relaxed text-muted-foreground">{tr(m.description)}</span>

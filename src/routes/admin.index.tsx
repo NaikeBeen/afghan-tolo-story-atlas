@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle } from "lucide-react";
 import { products } from "@/data/catalog";
 import { db, useAdmin } from "@/lib/admin-auth";
-import { canView, humanize, SECTIONS } from "@/lib/admin-config";
+import { canView, humanize, SECTIONS, SETTING_KEYS } from "@/lib/admin-config";
 import { expiryState } from "@/lib/cms";
 
 export const Route = createFileRoute("/admin/")({ component: Dashboard });
@@ -37,6 +37,12 @@ function Dashboard() {
       return (data ?? []).filter((d) => ["expiring", "expired"].includes(expiryState(String(d["expiry_date"]))));
     },
   });
+  const settings = useQuery({
+    queryKey: ["admin", "settings-set"],
+    enabled: canView(roles, "content"),
+    queryFn: async () => ((await db.from("site_settings").select("key, value")).data ?? []).filter((r) => String(r["value"]).trim() !== "").map((r) => String(r["key"])),
+  });
+  const missing = settings.data ? SETTING_KEYS.filter((k) => !settings.data.includes(k)) : [];
   const activity = useQuery({
     queryKey: ["admin", "activity"],
     enabled: canView(roles, "users"),
@@ -53,6 +59,17 @@ function Dashboard() {
           {expiring.data?.length} company document(s) have expired or expire within 90 days. Review them under Company documents.
         </p>
       )}
+      {missing.length > 0 && (
+        <p className="mt-6 rounded-2xl border border-dashed bg-card p-4 text-sm text-muted-foreground">
+          <span className="font-bold text-heading">Company information not provided yet: </span>
+          {missing.map(humanize).join(", ")}. These stay hidden on the website until entered under{" "}
+          <Link to="/admin/$module" params={{ module: "settings" }} className="font-bold text-heading underline">Contact &amp; site settings</Link>.
+        </p>
+      )}
+      <p className="mt-4 rounded-2xl border border-dashed bg-card p-4 text-sm text-muted-foreground">
+        <span className="font-bold text-heading">Email notifications are not set up. </span>
+        New submissions are saved in the inboxes below with a reference number and a responsible department, but no email is sent. Sending email needs a verified company email domain.
+      </p>
       <h2 className="mt-8 text-xl font-semibold">Waiting for review</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {sections.filter((s) => s.kind === "inbox").map((s) => (

@@ -1,14 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Loader2, Paperclip, ShieldCheck, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { products } from "@/data/catalog";
 import { pg } from "@/data/pages";
-import { supabase } from "@/integrations/supabase/client";
-import { useContent, useTx } from "@/lib/cms";
-import { createUpload, submitForm } from "@/lib/forms.functions";
+import { PROVINCES } from "@/data/provinces";
 import { MAX_FILES, MAX_UPLOAD_BYTES, UPLOAD_TYPES, formDef, formSchema, type FormField, type FormId } from "@/lib/forms";
 import { useI18n } from "@/lib/i18n";
+import { submitPublicForm, uploadAttachment } from "@/lib/submit";
 import { inputClass } from "./Cms";
 
 interface Attached { name: string; path: string }
@@ -16,11 +14,9 @@ interface Attached { name: string; path: string }
 /** One of the public forms, drawn from its definition in src/lib/forms.ts. */
 export function DynamicForm({ form, preset, refId }: { form: FormId; preset?: Record<string, string>; refId?: string }) {
   const { tr, lang } = useI18n();
-  const tx = useTx();
   const def = formDef(form);
-  const provinces = useContent("provinces").rows;
-  const send = useServerFn(submitForm);
-  const requestUpload = useServerFn(createUpload);
+  // One token per attempt: a double click or a retry after a network error is stored once.
+  const token = useRef<string | null>(null);
 
   const [values, setValues] = useState<Record<string, string>>(preset ?? {});
   const [files, setFiles] = useState<Attached[]>([]);
@@ -28,10 +24,17 @@ export function DynamicForm({ form, preset, refId }: { form: FormId; preset?: Re
   const [honeypot, setHoneypot] = useState("");
   const [uploading, setUploading] = useState(false);
   const [fileError, setFileError] = useState(false);
-  const [done, setDone] = useState(false);
+  /** The reference number once the submission is stored. */
+  const [done, setDone] = useState<string | null>(null);
 
-  const mutation = useMutation({ mutationFn: send, onSuccess: (r) => r.ok && setDone(true) });
-  const failed = mutation.isError || mutation.data?.ok === false;
+  const mutation = useMutation({
+    mutationFn: (input: { values: Record<string, string>; attachments: string[] }) => {
+      token.current ??= crypto.randomUUID();
+      return submitPublicForm({ form, locale: lang, token: token.current, ...input, ...(refId ? { ref: refId } : {}) });
+    },
+    onSuccess: (reference) => setDone(reference),
+  });
+  const failed = mutation.isError;
   const id = (name: string) => `${form}-${name}`;
 
   const attach = async (list: FileList | null) => {
@@ -42,11 +45,7 @@ export function DynamicForm({ form, preset, refId }: { form: FormId; preset?: Re
       const added: Attached[] = [];
       for (const file of Array.from(list).slice(0, MAX_FILES - files.length)) {
         if (!UPLOAD_TYPES[file.type] || file.size > MAX_UPLOAD_BYTES) throw new Error("rejected");
-        const ticket = await requestUpload({ data: { form, type: file.type, size: file.size } });
-        if (!ticket.ok) throw new Error("rejected");
-        const { error } = await supabase.storage.from("private").uploadToSignedUrl(ticket.path, ticket.token, file, { contentType: file.type });
-        if (error) throw error;
-        added.push({ name: file.name, path: ticket.path });
+        added.push({ name: file.name, path: await uploadAttachment(form, file) });
       }
       setFiles((f) => [...f, ...added]);
     } catch {
@@ -66,15 +65,22 @@ export function DynamicForm({ form, preset, refId }: { form: FormId; preset?: Re
       return;
     }
     setBad(new Set());
-    mutation.mutate({ data: { form, locale: lang, website: honeypot, values: parsed.data, ...(refId ? { ref: refId } : {}) } });
+    // Automated senders fill the hidden field: nothing is stored for them.
+    if (honeypot) return;
+    const text: Record<string, string> = {};
+    for (const [key, value] of Object.entries(parsed.data)) if (typeof value === "string") text[key] = value;
+    mutation.mutate({ values: text, attachments: files.map((f) => f.path) });
   };
 
-  if (done) {
+  if (done !== null) {
     return (
       <div className="flex flex-col items-center py-10 text-center" role="status">
         <CheckCircle2 className="size-16 text-brand" aria-hidden="true" />
         <p className="mt-6 font-display text-2xl font-semibold text-heading">{tr(pg.form.success)}</p>
-        <button type="button" className="btn btn-outline mt-8" onClick={() => { setDone(false); setValues(preset ?? {}); setFiles([]); mutation.reset(); }}>
+        <p className="mt-5 text-sm font-semibold text-muted-foreground">{tr(pg.form.reference)}</p>
+        <p className="mt-1 rounded-2xl bg-brand-soft px-5 py-2 font-display text-2xl font-semibold tracking-wider text-heading select-all" dir="ltr" data-testid="reference">{done}</p>
+        <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">{tr(pg.form.successNote)}</p>
+        <button type="button" className="btn btn-outline mt-8" onClick={() => { setDone(null); token.current = null; setValues(preset ?? {}); setFiles([]); mutation.reset(); }}>
           {tr(pg.form.another)}
         </button>
       </div>
@@ -96,7 +102,7 @@ export function DynamicForm({ form, preset, refId }: { form: FormId; preset?: Re
         <select {...common}>
           <option value="">{tr(pg.form.choose)}</option>
           {field.type === "select" && field.options?.map((o) => <option key={o.value} value={o.value}>{tr(o.label)}</option>)}
-          {field.type === "province" && provinces.map((p) => <option key={p.id} value={p.id}>{tx(p.name)}</option>)}
+          {field.type === "province" && PROVINCES.map((p) => <option key={p.id} value={p.id}>{tr(p.name)}</option>)}
           {field.type === "product" && products.map((p) => <option key={p.slug} value={p.name}>{p.name}</option>)}
         </select>
       );
@@ -137,7 +143,11 @@ export function DynamicForm({ form, preset, refId }: { form: FormId; preset?: Re
                 {fileError && <p role="alert" className="mt-1.5 text-sm font-medium text-destructive">{tr(pg.form.fileBad)}</p>}
               </div>
             ) : control(field)}
-            {bad.has(field.name) && <p id={`${id(field.name)}-error`} role="alert" className="mt-1.5 text-sm font-medium text-destructive">{tr(pg.form.invalid)}</p>}
+            {bad.has(field.name) && (
+              <p id={`${id(field.name)}-error`} role="alert" className="mt-1.5 text-sm font-medium text-destructive">
+                {tr(field.type === "tel" ? pg.form.invalidPhone : field.type === "email" ? pg.form.invalidEmail : field.type === "province" ? pg.form.chooseProvince : pg.form.invalid)}
+              </p>
+            )}
           </div>
         ))}
         {/* Hidden from people; catches automated submissions. */}
@@ -146,6 +156,7 @@ export function DynamicForm({ form, preset, refId }: { form: FormId; preset?: Re
           <input id={id("website")} tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
         </div>
       </div>
+      {bad.size > 0 && <p role="alert" className="mt-5 rounded-2xl bg-destructive/10 p-4 text-sm font-medium text-destructive">{tr(pg.form.fixErrors)}</p>}
       {failed && <p role="alert" className="mt-5 rounded-2xl bg-destructive/10 p-4 text-sm font-medium text-destructive">{tr(pg.form.error)}</p>}
       <div className="mt-7 flex flex-wrap items-center gap-4">
         <button type="submit" disabled={mutation.isPending || uploading} className="btn btn-brand">

@@ -4,15 +4,14 @@ import { ArrowLeft, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { NewsCard } from "@/components/site/NewsCard";
 import { pg } from "@/data/pages";
-import { useContent, useDate, useMediaUrl, useTx, type NewsArticle } from "@/lib/cms";
-import { getArticle } from "@/lib/forms.functions";
+import { readPublic, useContent, useDate, useMediaUrl, useTx } from "@/lib/cms";
 import { useI18n } from "@/lib/i18n";
 import { seo } from "@/lib/seo";
 
 const articleQuery = (slug: string) =>
   queryOptions({
     queryKey: ["article", slug],
-    queryFn: async () => JSON.parse((await getArticle({ data: { slug } })).json) as NewsArticle | null,
+    queryFn: async () => (await readPublic("news_articles", slug))[0] ?? null,
     staleTime: 60_000,
   });
 

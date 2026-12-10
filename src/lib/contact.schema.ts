@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { phoneText } from "./forms";
 
 export const INQUIRY_TYPES = ["general", "product", "wholesale", "distribution", "manufacturer", "equipment", "other"] as const;
 
 export const contactSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(200),
-  phone: z.string().trim().max(40),
+  phone: z.union([z.literal(""), phoneText]),
   organization: z.string().trim().max(160),
   inquiryType: z.enum(INQUIRY_TYPES),
   subject: z.string().trim().min(3).max(200),

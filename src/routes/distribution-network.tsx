@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, MapPin, Search } from "lucide-react";
 import { useState } from "react";
-import { Badge, inputClass } from "@/components/site/Cms";
+import { Badge, LoadError, inputClass } from "@/components/site/Cms";
 import { Counter } from "@/components/site/Counter";
 import { Icon } from "@/components/site/icons";
 import { Reveal } from "@/components/site/Reveal";
@@ -23,9 +23,15 @@ const tone = (status: string) => (status === "hq" || status === "active" ? "good
 function DistributionPage() {
   const { tr } = useI18n();
   const tx = useTx();
-  const zones = useContent("commercial_zones").rows;
-  const provinces = useContent("provinces").rows;
-  const locations = useContent("distribution_locations").rows;
+  const zonesQ = useContent("commercial_zones");
+  const provincesQ = useContent("provinces");
+  const locationsQ = useContent("distribution_locations");
+  const zones = zonesQ.rows;
+  const provinces = provincesQ.rows;
+  const locations = locationsQ.rows;
+  const loading = zonesQ.loading || provincesQ.loading || locationsQ.loading;
+  const failed = zonesQ.failed || provincesQ.failed || locationsQ.failed;
+  const retry = () => { zonesQ.retry(); provincesQ.retry(); locationsQ.retry(); };
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<Province | null>(null);
 
@@ -33,12 +39,40 @@ function DistributionPage() {
   const match = (p: Province) => !needle || [p.name?.en, p.name?.fa, p.name?.ps].some((n) => n?.toLowerCase().includes(needle));
   const statusLabel = (s: string) => tr(pg.dist.status[s] ?? pg.dist.status["open"]!);
   const zoneOf = (p: Province) => zones.find((z) => z.id === p.zone_id);
-  const stats = [
-    { value: zones.length, label: pg.dist.statZones },
+  const repProvinces = new Set([
+    ...provinces.filter((p) => p.status === "active").map((p) => p.id),
+    ...locations.filter((x) => x.status === "active" && x.office_type === "representative" && x.province_id).map((x) => x.province_id),
+  ]);
+  // What the company has defined, kept apart from what is operating today.
+  const structure = [
     { value: provinces.length, label: pg.dist.statProvinces },
+    { value: zones.length, label: pg.dist.statZones },
     { value: provinces.filter((p) => p.status === "open").length, label: pg.dist.statOpen },
-    { value: provinces.filter((p) => p.status === "active").length, label: pg.dist.statActive },
   ];
+  const operations = [
+    { value: zones.filter((z) => z.status === "active").length, label: pg.dist.statActiveZones },
+    { value: locations.filter((x) => x.status === "active").length, label: pg.dist.statLocations },
+    { value: repProvinces.size, label: pg.dist.statActive },
+    { value: provinces.filter((p) => ["hq", "active", "covered"].includes(p.status)).length, label: pg.dist.statCovered },
+  ];
+  const statGroup = (title: typeof pg.dist.structureTitle, note: typeof pg.dist.structureNote, items: typeof structure, cols: string) => (
+    <div className="p-6 md:p-8">
+      <h2 className="text-xs font-bold tracking-wider text-accent-foreground uppercase">{tr(title)}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{tr(note)}</p>
+      <dl className={cn("mt-6 grid grid-cols-2 gap-x-4 gap-y-6", cols)}>
+        {items.map((s, i) => (
+          <div key={i} className="flex flex-col-reverse justify-end">
+            <dt className="mt-1 text-sm font-medium text-muted-foreground">{tr(s.label)}</dt>
+            <dd className="font-display text-4xl font-semibold text-brand">
+              {loading ? <span className="block h-10 w-14 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" aria-label={tr(pg.common.loading)} />
+                : s.value > 0 ? <Counter value={s.value} />
+                : <span title={tr(pg.dist.notPublished)}><span aria-hidden="true">—</span><span className="sr-only">{tr(pg.dist.notPublished)}</span></span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
   const selectedLocations = locations.filter((x) => x.province_id === selected?.id);
 
   return (
@@ -46,14 +80,14 @@ function DistributionPage() {
       <PageHero eyebrow={pg.dist.eyebrow} title={pg.dist.title} lead={pg.dist.lead} />
 
       <section className="container-page -mt-px">
-        <dl className="grid grid-cols-2 divide-x divide-y overflow-hidden rounded-b-[2rem] border border-t-0 bg-card shadow-soft md:grid-cols-4 md:divide-y-0 rtl:divide-x-reverse">
-          {stats.map((s, i) => (
-            <div key={i} className="px-6 py-8 text-center">
-              <dd className="font-display text-4xl font-semibold text-brand"><Counter value={s.value} /></dd>
-              <dt className="mt-2 text-sm font-medium text-muted-foreground">{tr(s.label)}</dt>
-            </div>
-          ))}
-        </dl>
+        {failed ? (
+          <LoadError retry={retry} className="mt-10" />
+        ) : (
+          <div className="grid divide-y overflow-hidden rounded-b-[2rem] border border-t-0 bg-card shadow-soft lg:grid-cols-[3fr_4fr] lg:divide-x lg:divide-y-0 rtl:divide-x-reverse">
+            {statGroup(pg.dist.structureTitle, pg.dist.structureNote, structure, "sm:grid-cols-3")}
+            {statGroup(pg.dist.operationsTitle, pg.dist.operationsNote, operations, "sm:grid-cols-4")}
+          </div>
+        )}
       </section>
 
       <section className="container-page mt-24">
@@ -64,13 +98,14 @@ function DistributionPage() {
             <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr(pg.dist.searchProvince)} className={`${inputClass} ps-12`} />
           </label>
-          <ul className="flex flex-wrap gap-2" aria-label="Legend">
+          <ul className="flex flex-wrap gap-2" aria-label={tr(pg.common.legend)}>
             {["hq", "active", "covered", "planned", "open"].map((s) => <li key={s}><Badge tone={tone(s)}>{statusLabel(s)}</Badge></li>)}
           </ul>
         </div>
 
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
           <div className="grid gap-4 sm:grid-cols-2">
+            {loading && Array.from({ length: 4 }, (_, i) => <div key={i} className="h-44 animate-pulse rounded-3xl border bg-card motion-reduce:animate-none" />)}
             {zones.map((z, i) => {
               const list = provinces.filter((p) => p.zone_id === z.id && match(p));
               if (needle && list.length === 0) return null;

@@ -8,7 +8,7 @@ import { db, useAdmin } from "@/lib/admin-auth";
 import { canManage, humanize, type InboxSection } from "@/lib/admin-config";
 
 type Row = Record<string, unknown>;
-const HIDDEN = ["id", "details", "attachments", "status", "assigned_to", "internal_notes", "vacancy_id"];
+const HIDDEN = ["id", "details", "attachments", "status", "assigned_to", "internal_notes", "vacancy_id", "client_token", "reference", "department", "notified_at"];
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 export function InboxManager({ section }: { section: InboxSection }) {
@@ -26,7 +26,10 @@ export function InboxManager({ section }: { section: InboxSection }) {
   });
   const [open, setOpen] = useState<Row | null>(null);
   const [filter, setFilter] = useState("");
-  const rows = (list.data ?? []).filter((r) => !filter || r["status"] === filter);
+  const [q, setQ] = useState("");
+  const needle = q.trim().toLowerCase();
+  const rows = (list.data ?? []).filter((r) => (!filter || r["status"] === filter)
+    && (!needle || ["reference", "full_name", "email", "phone", "organization", "department", "assigned_to", "subject", "message"].some((k) => str(r[k]).toLowerCase().includes(needle))));
 
   const save = useMutation({
     mutationFn: async () => {
@@ -68,6 +71,7 @@ export function InboxManager({ section }: { section: InboxSection }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold">{section.title}</h1>
         <div className="flex flex-wrap gap-3">
+          <input type="search" aria-label="Search submissions" placeholder="Search name, reference, email…" value={q} onChange={(e) => setQ(e.target.value)} className={`${inputClass} w-full sm:w-64`} />
           <select aria-label="Status" value={filter} onChange={(e) => setFilter(e.target.value)} className={`${inputClass} w-auto`}>
             <option value="">All statuses</option>
             {section.statuses.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}
@@ -75,20 +79,25 @@ export function InboxManager({ section }: { section: InboxSection }) {
           <button type="button" className="btn btn-outline" onClick={exportCsv} disabled={!list.data?.length}><Download className="size-4" aria-hidden="true" />Export</button>
         </div>
       </div>
+      <p className="mt-4 rounded-2xl border border-dashed bg-card p-4 text-sm text-muted-foreground">
+        Email notifications are not set up yet, so no email is sent for new submissions. Every submission is saved here with its reference number and responsible department. Departments are set under Form routing.
+      </p>
       <div className="mt-6 overflow-x-auto rounded-3xl border bg-card shadow-soft">
-        <table className="w-full min-w-[36rem] text-sm">
+        <table className="w-full min-w-[48rem] text-sm">
           <thead className="border-b bg-surface text-xs tracking-wider text-muted-foreground uppercase">
-            <tr>{["Received", "Name", "Type", "Status"].map((h) => <th key={h} className="px-4 py-3 text-start font-bold">{h}</th>)}</tr>
+            <tr>{["Received", "Reference", "Name", "Type", "Department", "Status"].map((h) => <th key={h} className="px-4 py-3 text-start font-bold">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y">
-            {list.isPending && <tr><td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">Loading…</td></tr>}
-            {list.isError && <tr><td colSpan={4} className="px-4 py-8 text-center text-destructive">This inbox could not be loaded.</td></tr>}
-            {list.data && rows.length === 0 && <tr><td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">No submissions.</td></tr>}
+            {list.isPending && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Loading…</td></tr>}
+            {list.isError && <tr><td colSpan={6} className="px-4 py-8 text-center text-destructive">This inbox could not be loaded.</td></tr>}
+            {list.data && rows.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No submissions.</td></tr>}
             {rows.map((r) => (
               <tr key={str(r["id"])} className="cursor-pointer hover:bg-surface" onClick={() => setOpen({ ...r })}>
                 <td className="px-4 py-3 whitespace-nowrap">{str(r["created_at"]).slice(0, 10)}</td>
+                <td className="px-4 py-3 font-mono whitespace-nowrap">{str(r["reference"])}</td>
                 <td className="px-4 py-3 font-semibold text-heading">{str(r["full_name"])}</td>
                 <td className="px-4 py-3">{humanize(str(r["kind"] ?? r["inquiry_type"]))}</td>
+                <td className="px-4 py-3">{str(r["department"]) || "—"}</td>
                 <td className="px-4 py-3"><Badge tone={r["status"] === section.statuses[0] ? "good" : "info"}>{humanize(str(r["status"]))}</Badge></td>
               </tr>
             ))}
@@ -102,7 +111,9 @@ export function InboxManager({ section }: { section: InboxSection }) {
             <>
               <DialogHeader>
                 <DialogTitle className="font-display text-2xl text-heading">{str(open["full_name"])}</DialogTitle>
-                <DialogDescription>Received {str(open["created_at"]).slice(0, 16).replace("T", " ")}</DialogDescription>
+                <DialogDescription>
+                  Reference {str(open["reference"])} · received {str(open["created_at"]).slice(0, 16).replace("T", " ")} · routed to {str(open["department"]) || "no department"} · email notification {open["notified_at"] ? "sent" : "pending (email not set up)"}
+                </DialogDescription>
               </DialogHeader>
               <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 {[...Object.entries(open).filter(([k, v]) => !HIDDEN.includes(k) && k !== "created_at" && k !== "full_name" && str(v) !== ""), ...Object.entries(details)].map(([k, v]) => (

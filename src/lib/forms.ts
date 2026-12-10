@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PROVINCE_IDS } from "@/data/provinces";
 import { l, type L } from "@/data/types";
 
 // Definitions of the public forms. The same definition drives the form on the page
@@ -172,6 +173,13 @@ export const COMMON_COLUMNS = ["full_name", "organization", "email", "phone", "p
 
 export type FormValues = Record<string, string | string[]>;
 
+/** Turns Persian and Arabic digits into 0-9 so phone numbers typed in Dari or Pashto are accepted. */
+export const latinDigits = (text: string) =>
+  text.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0)).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+/** A phone number: optional +, then 6 to 23 digits, spaces, brackets or dashes. The database applies the same rule. */
+export const PHONE_PATTERN = /^\+?[0-9][0-9 ()-]{5,22}$/;
+export const phoneText = z.string().trim().transform(latinDigits).refine((v) => PHONE_PATTERN.test(v));
+
 /** Checks the answers of one form: required fields, lengths, valid choices and email. */
 export function formSchema(def: FormDef) {
   const shape: Record<string, z.ZodType<string | string[]>> = {};
@@ -182,6 +190,10 @@ export function formSchema(def: FormDef) {
     } else if (field.type === "email") {
       const mail = z.string().trim().email().max(200);
       shape[field.name] = required ? mail : z.union([z.literal(""), mail]);
+    } else if (field.type === "tel") {
+      shape[field.name] = required ? phoneText : z.union([z.literal(""), phoneText]);
+    } else if (field.type === "province") {
+      shape[field.name] = z.string().refine((v) => PROVINCE_IDS.has(v) || (!required && v === ""));
     } else if (field.type === "select") {
       const values = (field.options ?? []).map((o) => o.value);
       shape[field.name] = z.string().refine((v) => values.includes(v) || (!required && v === ""));

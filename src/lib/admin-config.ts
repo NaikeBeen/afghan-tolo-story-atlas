@@ -58,12 +58,22 @@ const content = (s: Omit<ContentSection, "kind" | "pk" | "order"> & { pk?: strin
 const inbox = (id: string, title: string, module: string, table: string, statuses = ["new", "in_review", "contacted", "approved", "declined", "closed"]): InboxSection =>
   ({ kind: "inbox", id, title, group: "Inbox", module, table, statuses });
 
+/** Every form the website can send; contact messages are routed by their inquiry type. */
+export const FORM_KEYS = ["contact:general", "contact:product", "contact:wholesale", "contact:distribution", "contact:manufacturer", "contact:equipment", "contact:other", "representation", "wholesale", "healthcare", "manufacturer", "scientific", "complaint", "adverse", "feedback", "application"];
+/** Contact details the company can publish from the panel; unset ones stay hidden on the website. */
+export const SETTING_KEYS = ["address", "business_hours", "phone_2", "email_2", "whatsapp", "facebook", "instagram", "tiktok", "youtube", "linkedin"];
+
 export const SECTIONS: Section[] = [
   inbox("contact", "Contact messages", "cooperation", "contact_submissions"),
   inbox("cooperation", "Cooperation requests", "cooperation", "cooperation_requests"),
   inbox("feedback", "Customer feedback", "cooperation", "feedback_submissions"),
   inbox("quality-reports", "Quality & adverse reaction reports", "quality", "quality_reports"),
   inbox("applications", "Job applications", "careers", "job_applications", ["received", "under_review", "shortlisted", "interview", "rejected", "accepted"]),
+  content({
+    id: "routing", title: "Form routing", group: "Inbox", module: "users", table: "form_routing", pk: "form", order: "form", fixed: true, list: ["form", "department", "recipient_email"],
+    help: "Each form on the website is assigned to the department named here. The notification email is used once email sending is set up; until then submissions are only saved in the inboxes.",
+    fields: [select("form", "Form", FORM_KEYS), text("department", "Responsible department"), text("recipient_email", "Notification email", "Leave empty until the company confirms an address.")],
+  }),
   content({
     id: "news", title: "News articles", group: "Content", module: "content", table: "news_articles", order: "published_at", list: ["title", "category", "published_at", "published"],
     fields: [l("title", "Title"), text("slug", "Web address name", "Lowercase letters, numbers and dashes, for example new-partnership-2026"), select("category", "Category", ["company", "achievement", "partnership", "product", "event", "gallery"]), lt("excerpt", "Summary"), lt("body", "Article text"), text("author", "Author"), { name: "image_path", label: "Featured image", kind: "image" }, { name: "published_at", label: "Publish from (future dates are scheduled)", kind: "datetime" }, published],
@@ -94,8 +104,8 @@ export const SECTIONS: Section[] = [
   }),
   content({
     id: "settings", title: "Contact & site settings", group: "Content", module: "content", table: "site_settings", pk: "key", order: "key", list: ["key", "value"],
-    help: "Values entered here appear on the Contact page. Leave a setting out to hide it.",
-    fields: [select("key", "Setting", ["address", "business_hours", "phone_2", "email_2", "facebook", "instagram", "tiktok", "youtube", "linkedin"]), { name: "value", label: "Value", kind: "long" }],
+    help: "Values entered here appear on the Contact page. Leave a setting out to hide it. Social links must start with https://. WhatsApp is a phone number with country code.",
+    fields: [select("key", "Setting", SETTING_KEYS), { name: "value", label: "Value", kind: "long" }],
   }),
   content({
     id: "staff", title: "Staff & positions", group: "Organization", module: "organization", table: "staff_members", list: ["name", "job_title", "status", "published"],

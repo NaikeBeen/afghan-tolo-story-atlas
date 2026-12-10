@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
-import { EmptyState, inputClass } from "@/components/site/Cms";
+import { EmptyState, LoadError, LoadingCards, inputClass } from "@/components/site/Cms";
 import { NewsCard } from "@/components/site/NewsCard";
 import { Reveal } from "@/components/site/Reveal";
 import { PageHero } from "@/components/site/Sections";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/news/")({
 function NewsPage() {
   const { tr } = useI18n();
   const tx = useTx();
-  const { rows, loading } = useContent("news_articles");
+  const { rows, loading, failed, retry } = useContent("news_articles");
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
   const needle = q.trim().toLowerCase();
@@ -41,7 +41,9 @@ function NewsPage() {
           </div>
         )}
         {loading ? (
-          <p className="py-10 text-center text-muted-foreground">{tr(pg.common.loading)}</p>
+          <LoadingCards />
+        ) : failed ? (
+          <LoadError retry={retry} />
         ) : rows.length === 0 ? (
           <EmptyState title={pg.news.empty} text={pg.news.emptyText} />
         ) : shown.length === 0 ? (

@@ -1,17 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Clock, Globe, Link2, Loader2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { PageHero } from "@/components/site/Sections";
 import { products } from "@/data/catalog";
 import { company } from "@/data/company";
 import { l, type L } from "@/data/types";
 import { ui } from "@/data/ui";
 import { useContent } from "@/lib/cms";
-import { submitContact } from "@/lib/contact.functions";
 import { contactSchema, INQUIRY_TYPES } from "@/lib/contact.schema";
 import { useI18n } from "@/lib/i18n";
+import { submitPublicForm } from "@/lib/submit";
+import { pg } from "@/data/pages";
 
 type InquiryType = (typeof INQUIRY_TYPES)[number];
 const isInquiryType = (v: unknown): v is InquiryType => INQUIRY_TYPES.some((t) => t === v);
@@ -41,7 +41,7 @@ function ContactPage() {
   const { tr, lang } = useI18n();
   const search = Route.useSearch();
   const product = products.find((p) => p.slug === search.product);
-  const send = useServerFn(submitContact);
+  const token = useRef<string | null>(null);
 
   const [form, setForm] = useState({
     fullName: "",
@@ -53,16 +53,18 @@ function ContactPage() {
     message: "",
     website: "",
   });
-  const [errors, setErrors] = useState<Partial<Record<"fullName" | "email" | "subject" | "message", L>>>({});
-  const [done, setDone] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<"fullName" | "email" | "phone" | "subject" | "message", L>>>({});
+  /** The reference number once the message is stored. */
+  const [done, setDone] = useState<string | null>(null);
 
   const mutation = useMutation({
-    mutationFn: send,
-    onSuccess: (result) => {
-      if (result.ok) setDone(true);
+    mutationFn: (values: Record<string, string>) => {
+      token.current ??= crypto.randomUUID();
+      return submitPublicForm({ form: "contact", locale: lang, token: token.current, values });
     },
+    onSuccess: (reference) => setDone(reference),
   });
-  const failed = mutation.isError || mutation.data?.ok === false;
+  const failed = mutation.isError;
 
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -75,13 +77,17 @@ function ContactPage() {
       setErrors({
         ...(bad.has("fullName") ? { fullName: ui.contact.errName } : {}),
         ...(bad.has("email") ? { email: ui.contact.errEmail } : {}),
+        ...(bad.has("phone") ? { phone: pg.form.invalidPhone } : {}),
         ...(bad.has("subject") ? { subject: ui.contact.errSubject } : {}),
         ...(bad.has("message") ? { message: ui.contact.errMessage } : {}),
       });
       return;
     }
     setErrors({});
-    mutation.mutate({ data: parsed.data });
+    // Automated senders fill the hidden field: nothing is stored for them.
+    if (parsed.data.website) return;
+    const d = parsed.data;
+    mutation.mutate({ full_name: d.fullName, email: d.email, phone: d.phone, organization: d.organization, inquiry_type: d.inquiryType, subject: d.subject, message: d.message, product_slug: d.productSlug });
   };
 
   // Extra contact details appear only once the company enters them in the management panel.
@@ -98,6 +104,7 @@ function ContactPage() {
     { icon: MapPin, label: ui.contact.address, value: setting("address") || tr(company.address), ltr: false },
     ...(setting("phone_2") ? [{ icon: Phone, label: ui.contact.phone, value: setting("phone_2"), href: `tel:${setting("phone_2").replace(/[^+\d]/g, "")}`, ltr: true }] : []),
     ...(setting("email_2") ? [{ icon: Mail, label: ui.contact.email, value: setting("email_2"), href: `mailto:${setting("email_2")}`, ltr: true }] : []),
+    ...(/^\+?\d[\d ]{6,}$/.test(setting("whatsapp")) ? [{ icon: MessageCircle, label: ui.contact.whatsapp, value: setting("whatsapp"), href: `https://wa.me/${setting("whatsapp").replace(/\D/g, "")}`, ltr: true }] : []),
     ...(setting("business_hours") ? [{ icon: Clock, label: l("Business hours", "ساعات کاری", "کاري ساعتونه"), value: setting("business_hours"), ltr: false }] : []),
     ...socials.map((k) => ({ icon: Link2, label: plain(k.charAt(0).toUpperCase() + k.slice(1)), value: setting(k).replace(/^https:\/\/(www\.)?/, ""), href: setting(k), ltr: true })),
   ];
@@ -134,15 +141,19 @@ function ContactPage() {
         </div>
 
         <div className="rounded-[2rem] border bg-card p-6 shadow-soft md:p-10">
-          {done ? (
+          {done !== null ? (
             <div className="flex flex-col items-center py-12 text-center" role="status">
               <CheckCircle2 className="size-16 text-brand" aria-hidden="true" />
               <h2 className="mt-6 text-3xl font-semibold">{tr(ui.contact.successTitle)}</h2>
+              <p className="mt-5 text-sm font-semibold text-muted-foreground">{tr(pg.form.reference)}</p>
+              <p className="mt-1 rounded-2xl bg-brand-soft px-5 py-2 font-display text-2xl font-semibold tracking-wider text-heading select-all" dir="ltr" data-testid="reference">{done}</p>
+              <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">{tr(pg.form.successNote)}</p>
               <button
                 type="button"
                 className="btn btn-outline mt-8"
                 onClick={() => {
-                  setDone(false);
+                  setDone(null);
+                  token.current = null;
                   mutation.reset();
                   setForm((f) => ({ ...f, subject: "", message: "" }));
                 }}
@@ -166,7 +177,8 @@ function ContactPage() {
                 </div>
                 <div>
                   <label htmlFor="phone" className="text-sm font-semibold text-heading">{tr(ui.contact.phone)} <span className="font-normal text-muted-foreground">({tr(ui.contact.optional)})</span></label>
-                  <input id="phone" type="tel" autoComplete="tel" dir="ltr" value={form.phone} onChange={set("phone")} className={fieldClass} />
+                  <input id="phone" type="tel" autoComplete="tel" dir="ltr" value={form.phone} onChange={set("phone")} aria-invalid={!!errors.phone} aria-describedby="phone-error" className={fieldClass} />
+                  {err("phone")}
                 </div>
                 <div>
                   <label htmlFor="organization" className="text-sm font-semibold text-heading">{tr(ui.contact.organization)} <span className="font-normal text-muted-foreground">({tr(ui.contact.optional)})</span></label>

@@ -224,14 +224,14 @@ function ProductsPage() {
           </div>
       </section>
 
-      <section className="container-page mt-8 grid gap-8 lg:grid-cols-[19rem_1fr]">
+      <section className="container-page mt-8 grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
         <aside className="hidden lg:block" aria-label={tr(ui.catalog.filters)}>
           <div className="sticky top-24 rounded-3xl border bg-card p-5 shadow-soft">{filterPanel}</div>
         </aside>
 
         <div>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <label className="relative flex-1">
+            <label className="relative min-w-0 flex-1">
               <span className="sr-only">{tr(ui.a11y.search)}</span>
               <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <input
@@ -263,7 +263,7 @@ function ProductsPage() {
                 </SheetContent>
               </Sheet>
               <Select value={search.sort} onValueChange={(sort) => void navigate({ to: ".", search: (prev) => ({ ...prev, sort, page: 1 }), replace: true, resetScroll: false })}>
-                <SelectTrigger className="h-13! min-w-40 flex-1 rounded-full bg-card px-5 shadow-soft sm:flex-none" aria-label={tr(ui.catalog.sort)}>
+                <SelectTrigger className="h-13! min-w-40 flex-1 rounded-full bg-card px-5 shadow-soft sm:w-auto sm:flex-none" aria-label={tr(ui.catalog.sort)}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl">
