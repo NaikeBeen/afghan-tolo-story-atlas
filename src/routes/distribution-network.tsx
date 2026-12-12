@@ -6,12 +6,14 @@ import { Counter } from "@/components/site/Counter";
 import { Icon } from "@/components/site/icons";
 import { Reveal } from "@/components/site/Reveal";
 import { Flow, PageHero, SectionHeading } from "@/components/site/Sections";
+import { ZoneMapSection } from "@/components/site/ZoneMapSection";
 import { dealerSteps, partnerTypes } from "@/data/network";
 import { pg } from "@/data/pages";
 import { useContent, useTx, type Province } from "@/lib/cms";
 import { useI18n } from "@/lib/i18n";
 import { seo } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import type { Selection } from "@/lib/zone-map";
 
 export const Route = createFileRoute("/distribution-network")({
   head: () => seo("Distribution Network — Afghan Tolo Trading Company", "Afghan Tolo's commercial zones across Afghanistan's 34 provinces, the status of each province and how to become a representative."),
@@ -33,7 +35,9 @@ function DistributionPage() {
   const failed = zonesQ.failed || provincesQ.failed || locationsQ.failed;
   const retry = () => { zonesQ.retry(); provincesQ.retry(); locationsQ.retry(); };
   const [q, setQ] = useState("");
-  const [selected, setSelected] = useState<Province | null>(null);
+  // One selection shared by the map and the province list below it.
+  const [selection, setSelection] = useState<Selection>(null);
+  const selected = selection?.kind === "province" ? (provinces.find((p) => p.id === selection.id) ?? null) : null;
 
   const needle = q.trim().toLowerCase();
   const match = (p: Province) => !needle || [p.name?.en, p.name?.fa, p.name?.ps].some((n) => n?.toLowerCase().includes(needle));
@@ -90,6 +94,8 @@ function DistributionPage() {
         )}
       </section>
 
+      <ZoneMapSection zones={zones} provinces={provinces} locations={locations} selection={selection} onSelect={setSelection} />
+
       <section className="container-page mt-24">
         <SectionHeading title={pg.dist.zonesTitle} lead={pg.dist.selectHint} />
         <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -121,7 +127,7 @@ function DistributionPage() {
                     <ul className="mt-4 flex flex-wrap gap-2">
                       {list.map((p) => (
                         <li key={p.id}>
-                          <button type="button" aria-pressed={selected?.id === p.id} onClick={() => setSelected(p)}
+                          <button type="button" aria-pressed={selected?.id === p.id} onClick={() => setSelection({ kind: "province", id: p.id })}
                             className={cn("min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors hover:border-brand",
                               selected?.id === p.id ? "border-brand bg-brand text-brand-foreground" : p.status === "hq" || p.status === "active" ? "border-transparent bg-brand-soft text-accent-foreground" : "bg-background text-heading")}>
                             {tx(p.name)}

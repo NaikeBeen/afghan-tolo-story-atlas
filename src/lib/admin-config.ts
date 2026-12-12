@@ -115,7 +115,7 @@ export const SECTIONS: Section[] = [
   content({ id: "departments", title: "Departments", group: "Organization", module: "organization", table: "departments", list: ["name"], fields: [l("name", "Department name"), sort] }),
   content({
     id: "zones", title: "Commercial zones", group: "Distribution", module: "distribution", table: "commercial_zones", list: ["name", "status", "manager_name", "published"],
-    fields: [l("name", "Zone name"), lt("description", "Description"), select("status", "Status", ["planned", "active"]), text("manager_name", "Zone manager"), text("contact", "Contact"), published, sort],
+    fields: [l("name", "Zone name"), lt("description", "Description"), select("status", "Status", ["planned", "active"]), text("manager_name", "Zone manager"), text("contact", "Contact"), text("color", "Map colour", "Six-digit colour code such as #F58220. Leave empty for the default."), { name: "center_province_id", label: "Zone centre on the map (empty = middle of the zone)", kind: "ref", ref: { table: "provinces", label: "name" } }, published, sort],
   }),
   content({
     id: "provinces", title: "Provinces", group: "Distribution", module: "distribution", table: "provinces", fixed: true, list: ["name", "status", "representative"],

@@ -1,0 +1,2 @@
+ALTER TABLE public.commercial_zones DROP CONSTRAINT IF EXISTS commercial_zones_color_hex;
+ALTER TABLE public.commercial_zones ADD CONSTRAINT commercial_zones_color_hex CHECK (color IS NULL OR color = '' OR color ~ '^#[0-9A-Fa-f]{6}$');

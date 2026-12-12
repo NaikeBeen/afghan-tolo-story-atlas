@@ -1,6 +1,6 @@
 # Roadmap — client revision brief
 
-Decisions: site stays map-free (province list instead of maps); first administrator is info@afghantolo.com.
+Decisions: no Google Maps; one custom drawn zone map on Distribution Network (approved 12 Dec); first administrator is info@afghantolo.com.
 
 ## Done
 - Database, staff roles, audit log, private file storage
@@ -10,11 +10,12 @@ Decisions: site stays map-free (province list instead of maps); first administra
 - Grouped menu, footer legal links, homepage credibility cards and latest news
 
 - Final client corrections (Dec 10): data and forms load without server secrets (Vercel), distribution figures split into planned structure vs current operations, central 34-province list, organizational chart fallback and status legend, loading/empty/error states, reference numbers, department routing, panel search
+- Interactive zone map (Dec 12): 34 real province outlines, eight provisional zones, Kabul hub with animated connections, zone/province panels, zoom, legend; zone colour and centre editable in the panel
 
 ## Open
 - Published images and document downloads still need the server part (works on Lovable hosting; on Vercel they need a server with the backend keys)
 - Exact headquarters address, business hours, social links, extra phone/email/WhatsApp — company enters them under Contact & site settings
-- Zone-to-province grouping is the provisional planned structure; company confirms or edits it in the panel
+- Zone names and zone-to-province grouping are provisional (set from the map brief on Dec 12); company confirms or edits them in the panel. Office markers appear on the map once offices are entered
 - Management panel not yet tested signed in (first administrator account must be created by the company)
 - Products, categories, brands and manufacturers managed from the panel (catalog still lives in code); extra product fields (registration number, storage, indications) wait on verified data
 - Downloadable PDF product catalog

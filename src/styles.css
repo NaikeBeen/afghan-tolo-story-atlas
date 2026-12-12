@@ -68,6 +68,9 @@
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-ink-muted: var(--ink-muted);
+  --color-night: var(--night);
+  --color-night-raised: var(--night-raised);
+  --color-night-line: var(--night-line);
   --color-stage: var(--stage);
   --color-stage-dark: var(--stage-dark);
   --color-surface: var(--surface);
@@ -117,6 +120,10 @@
   --ink: oklch(0.27 0.13 272);
   --ink-foreground: oklch(0.985 0.004 268);
   --ink-muted: oklch(0.82 0.05 272);
+  /* Zone map surfaces: the same in light and dark mode. */
+  --night: oklch(0.17 0.065 272);
+  --night-raised: oklch(0.23 0.085 272);
+  --night-line: oklch(0.72 0.08 272 / 24%);
   --stage: oklch(1 0 0);
   --stage-dark: oklch(0 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -509,4 +516,140 @@
   .btn {
     transition: none !important;
   }
+}
+
+/* ---------- Distribution zone map ---------- */
+.zone-map-band {
+  background:
+    radial-gradient(58rem 34rem at 72% 8%, color-mix(in oklab, var(--primary) 50%, transparent), transparent 70%),
+    radial-gradient(38rem 28rem at 8% 96%, color-mix(in oklab, var(--brand) 11%, transparent), transparent 70%),
+    var(--night);
+  color: var(--ink-foreground);
+}
+.zone-map { container: zonemap / inline-size; --inv: 1; }
+.zone-map:fullscreen { background: var(--night); padding: 1.25rem; overflow: auto; }
+.zone-map:fullscreen .zm-svg { max-height: calc(100vh - 9rem); }
+.zm-stage {
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid var(--night-line);
+  background:
+    linear-gradient(color-mix(in oklab, var(--night-line) 30%, transparent) 1px, transparent 1px) 0 0 / 100% 48px,
+    linear-gradient(90deg, color-mix(in oklab, var(--night-line) 30%, transparent) 1px, transparent 1px) 0 0 / 48px 100%,
+    radial-gradient(closest-side, color-mix(in oklab, var(--primary) 45%, transparent), transparent),
+    color-mix(in oklab, var(--night-raised) 45%, var(--night));
+}
+.zm-svg { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 760; touch-action: pan-y; user-select: none; }
+.zm-svg:active { cursor: grabbing; }
+.zm-shadow { fill: oklch(0.06 0.04 272 / 75%); }
+.zm-base { fill: oklch(0.31 0.13 272); stroke: oklch(0.31 0.13 272); stroke-width: 2; stroke-linejoin: round; }
+.zm-province {
+  fill: var(--zc, oklch(0.5 0.07 272));
+  fill-opacity: 0.74;
+  stroke: var(--night);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  outline: none;
+  transition: fill-opacity 350ms ease, filter 350ms ease;
+}
+.zm-province[data-confirmed] { fill-opacity: 0.96; stroke: oklch(1 0 0 / 85%); stroke-width: 1.4; }
+.zm-province[data-state="on"] { fill-opacity: 0.95; }
+.zm-province[data-state="dim"] { fill-opacity: 0.14; }
+.zm-province:hover, .zm-province:focus-visible { fill-opacity: 1; filter: brightness(1.12); }
+.zm-province[data-state="dim"]:hover, .zm-province[data-state="dim"]:focus-visible { fill-opacity: 0.5; }
+.zm-province:focus-visible { stroke: white; stroke-width: 2.4; }
+.zm-outline { fill: none; pointer-events: none; stroke: white; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.zm-outline-hover { stroke-opacity: 0.75; stroke-width: 1.6; }
+.zm-outline-selected { stroke-width: 2.4; filter: drop-shadow(0 0 5px var(--zc)); }
+.zm-label {
+  font-size: calc(var(--zm-label, 11.5px) * var(--inv));
+  font-weight: 600;
+  fill: white;
+  paint-order: stroke;
+  stroke: oklch(0.15 0.06 272 / 80%);
+  stroke-width: calc(3px * var(--inv));
+  stroke-linejoin: round;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.zm-label[data-small], .zm-label[data-state="dim"] { opacity: 0; }
+.zone-map[data-zoom="near"] .zm-label[data-small]:not([data-state="dim"]), .zm-label[data-on] { opacity: 1; }
+.zm-arc { transition: opacity 400ms ease; pointer-events: none; }
+.zm-arc[data-state="dim"] { opacity: 0.2; }
+.zm-arc-line {
+  fill: none;
+  stroke: var(--zc);
+  stroke-width: calc(1.9px * var(--inv));
+  stroke-linecap: round;
+  stroke-opacity: 0.75;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-width 300ms ease, stroke-opacity 300ms ease;
+}
+.zone-map[data-in="true"] .zm-arc-line { animation: zm-draw 900ms ease forwards; animation-delay: calc(1.05s + var(--i) * 80ms); }
+.zm-arc[data-state="on"] .zm-arc-line { stroke-width: calc(3.2px * var(--inv)); stroke-opacity: 1; filter: drop-shadow(0 0 5px var(--zc)); }
+.zm-arc-streak {
+  fill: none;
+  stroke: color-mix(in oklab, var(--zc) 35%, white);
+  stroke-width: calc(2.6px * var(--inv));
+  stroke-linecap: round;
+  stroke-dasharray: 0.07 1;
+  stroke-dashoffset: 0.07;
+  opacity: 0;
+}
+.zone-map[data-in="true"] .zm-arc-streak { animation: zm-streak 4.6s linear infinite; animation-delay: calc(2.2s + var(--i) * 550ms); }
+.zm-particle-halo { fill: var(--zc); opacity: 0.35; }
+.zm-particle-core { fill: white; }
+.zm-particle circle { transform: scale(var(--inv)); }
+.zm-marker { transform: scale(var(--inv)); }
+.zm-pulse {
+  fill: none;
+  stroke: var(--zc, var(--brand));
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zm-pulse 2.8s ease-out infinite;
+}
+.zm-pulse-late { animation-delay: 1.4s; }
+.zm-center .zm-pulse { animation-duration: 3.6s; }
+.zm-center-ring { fill: var(--night); stroke: var(--zc); stroke-width: 2; stroke-dasharray: 3 2.4; }
+.zm-center-dot { fill: var(--zc); }
+[data-state="dim"] > .zm-center { opacity: 0.3; }
+.zm-hq { --zc: var(--brand); }
+.zm-hq-dot { fill: var(--brand); stroke: white; stroke-width: 2; filter: drop-shadow(0 0 8px var(--brand)); }
+.zm-hq-core { fill: white; }
+.zm-lg-ring { fill: none; stroke: var(--brand); stroke-opacity: 0.5; }
+.zm-hq-label { font-size: 12.5px; font-weight: 700; fill: white; paint-order: stroke; stroke: oklch(0.15 0.06 272 / 85%); stroke-width: 3.5px; stroke-linejoin: round; text-anchor: middle; pointer-events: none; }
+.zm-office { fill: white; stroke: var(--zc); stroke-width: 2.5; }
+.zm-office-planned { fill: var(--night); stroke: white; stroke-width: 1.6; stroke-dasharray: 2.5 2; }
+.zm-focus { outline: none; }
+.zm-focus:focus-visible .zm-hq-dot, .zm-focus:focus-visible .zm-center-ring { stroke: white; stroke-width: 3.5; stroke-dasharray: none; }
+.zone-map .zm-fade { opacity: 0; }
+.zone-map[data-in="true"] .zm-fade { animation: zm-fade 700ms ease both; animation-delay: var(--d, 0s); }
+@keyframes zm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zm-draw { to { stroke-dashoffset: 0; } }
+@keyframes zm-streak {
+  0% { stroke-dashoffset: 0.07; opacity: 0; }
+  6% { opacity: 0.9; }
+  40% { opacity: 0.9; }
+  46%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes zm-pulse { from { transform: scale(0.55); opacity: 0.8; } to { transform: scale(2.1); opacity: 0; } }
+@container zonemap (max-width: 640px) {
+  .zm-label { opacity: 0; --zm-label: 17px; }
+  .zone-map[data-zoom="near"] .zm-label:not([data-state="dim"]), .zm-label[data-on] { opacity: 1; }
+  .zm-hq-label { display: none; }
+  .zm-marker { transform: scale(calc(var(--inv) * 1.5)); }
+  /* Fewer moving parts on phones: only the head office keeps pulsing. */
+  .zm-center .zm-pulse { animation: none; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zone-map .zm-fade { opacity: 1 !important; animation: none !important; }
+  .zm-arc-line { stroke-dashoffset: 0 !important; animation: none !important; }
+  .zm-pulse { animation: none !important; opacity: 0.35; }
+  .zm-province, .zm-label, .zm-arc, .zm-arc-line { transition: none !important; }
 }

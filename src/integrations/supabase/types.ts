@@ -103,6 +103,8 @@ export type Database = {
       }
       commercial_zones: {
         Row: {
+          center_province_id: string | null
+          color: string | null
           contact: string | null
           created_at: string
           description: NonNullable<Json>
@@ -116,6 +118,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          center_province_id?: string | null
+          color?: string | null
           contact?: string | null
           created_at?: string
           description?: NonNullable<Json>
@@ -128,6 +132,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          center_province_id?: string | null
+          color?: string | null
           contact?: string | null
           created_at?: string
           description?: NonNullable<Json>
@@ -139,7 +145,15 @@ export type Database = {
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "commercial_zones_center_province_id_fkey"
+            columns: ["center_province_id"]
+            isOneToOne: false
+            referencedRelation: "provinces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       company_documents: {
         Row: {

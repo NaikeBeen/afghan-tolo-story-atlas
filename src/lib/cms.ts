@@ -13,7 +13,7 @@ interface Base { id: string; sort_order: number }
 export interface CompanyDocument extends Base { title: Tx; category: string; issuing_authority: Tx; issue_date: string | null; expiry_date: string | null; description: Tx; language: string; file_path: string | null }
 export interface Department extends Base { name: Tx }
 export interface StaffMember extends Base { name: Tx; job_title: Tx; department_id: string | null; parent_id: string | null; level: string; status: string; responsibilities: Tx; bio: Tx; email: string | null; phone: string | null; photo_path: string | null }
-export interface Zone extends Base { name: Tx; description: Tx; manager_name: string | null; contact: string | null; status: string }
+export interface Zone extends Base { name: Tx; description: Tx; manager_name: string | null; contact: string | null; status: string; color: string | null; center_province_id: string | null }
 export interface Province extends Base { name: Tx; zone_id: string | null; status: string; representative: string | null; contact: string | null; coverage: Tx }
 export interface DistributionLocation extends Base { province_id: string | null; city: Tx; address: Tx; office_type: string; representative: string | null; manager: string | null; contact: string | null; status: string }
 export interface Client extends Base { name: Tx; category: string; description: Tx; website: string | null; logo_path: string | null }
