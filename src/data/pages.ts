@@ -242,8 +242,8 @@ export const pg = {
   },
   clients: {
     eyebrow: l("Clients and partners", "مشتریان و شرکا", "پېرودونکي او شریکان"),
-    title: l("The institutions we serve", "نهادهایی که به آن‌ها خدمت می‌کنیم", "هغه بنسټونه چې موږ یې خدمت کوو"),
-    lead: l("Afghan Tolo works with hospitals, pharmacies, healthcare institutions and commercial partners.", "افغان طلوع با شفاخانه‌ها، دواخانه‌ها، نهادهای صحی و شرکای تجارتی کار می‌کند.", "افغان طلوع له روغتونونو، درملتونونو، روغتیايي بنسټونو او سوداګریزو شریکانو سره کار کوي."),
+    title: l("Customers and business partners", "مشتریان و شرکای تجارتی", "پېرودونکي او سوداګریز شریکان"),
+    lead: l("Hospitals, clinics, pharmacies, manufacturers, suppliers and business partners. Profiles are published only with each organization's permission.", "شفاخانه‌ها، کلینیک‌ها، دواخانه‌ها، تولیدکنندگان، عرضه‌کنندگان و شرکای تجارتی. پروفایل‌ها تنها با اجازه هر نهاد نشر می‌شود.", "روغتونونه، کلینیکونه، درملتونونه، تولیدوونکي، عرضه کوونکي او سوداګریز شریکان. پروفایلونه یوازې د هر بنسټ په اجازه خپریږي."),
     directory: l("Client and partner directory", "فهرست مشتریان و شرکا", "د پېرودونکو او شریکانو لړلیک"),
     empty: l("No client profiles have been published yet", "هنوز پروفایل مشتری نشر نشده است", "تر اوسه د پېرودونکي کوم پروفایل نه دی خپور شوی"),
     emptyText: l("Profiles are published only with each organization's permission.", "پروفایل‌ها تنها با اجازه هر نهاد نشر می‌شود.", "پروفایلونه یوازې د هر بنسټ په اجازه خپریږي."),
@@ -315,7 +315,7 @@ export const pg = {
   careers: {
     eyebrow: l("Careers", "فرصت‌های کاری", "کاري فرصتونه"),
     title: l("Work at Afghan Tolo", "کار در افغان طلوع", "په افغان طلوع کې کار"),
-    lead: l("Afghan Tolo has imported and exported medicines and medical equipment since 2004. Current vacancies are listed here.", "افغان طلوع از سال ۲۰۰۴ در واردات و صادرات ادویه و تجهیزات طبی فعالیت دارد. بست‌های خالی فعلی در این‌جا فهرست می‌شود.", "افغان طلوع له ۲۰۰۴ کال راهیسې د درملو او طبي تجهیزاتو په وارداتو او صادراتو کې فعالیت کوي. اوسني خالي بستونه دلته لېست کیږي."),
+    lead: l("Afghan Tolo has imported and distributed medicines in Afghanistan since 2004. Current vacancies are listed here.", "افغان طلوع از سال ۲۰۰۴ در واردات و توزیع ادویه در افغانستان فعالیت دارد. بست‌های خالی فعلی در این‌جا فهرست می‌شود.", "افغان طلوع له ۲۰۰۴ کال راهیسې په افغانستان کې د درملو په وارداتو او وېش کې فعالیت کوي. اوسني خالي بستونه دلته لېست کیږي."),
     vacancies: l("Current vacancies", "بست‌های خالی", "اوسني خالي بستونه"),
     empty: l("There are no open vacancies at the moment", "فعلاً بست خالی وجود ندارد", "اوس مهال کوم خالي بست نشته"),
     emptyText: l("You can still send us your CV; we will keep it on file for suitable openings.", "می‌توانید خلص سوانح خود را بفرستید؛ برای بست‌های مناسب نگهداری می‌شود.", "تاسو لا هم کولای شئ خپله سي وي راولېږئ؛ د مناسبو بستونو لپاره به وساتل شي."),

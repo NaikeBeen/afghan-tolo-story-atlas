@@ -11,9 +11,9 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About Us — Afghan Tolo Trading Company" },
-      { name: "description", content: "Afghan Tolo is a registered, licensed Afghan company trading in medicines and medical equipment since 2004. Read our mission, vision, values and leadership messages." },
+      { name: "description", content: "Afghan Tolo Trading Company is a registered, licensed Afghan company that has imported and distributed medicines since 2004. Read our mission, vision, values and leadership messages." },
       { property: "og:title", content: "About Afghan Tolo Trading Company" },
-      { property: "og:description", content: "A registered, licensed Afghan company trading in medicines and medical equipment since 2004." },
+      { property: "og:description", content: "A registered, licensed Afghan company importing and distributing medicines since 2004." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

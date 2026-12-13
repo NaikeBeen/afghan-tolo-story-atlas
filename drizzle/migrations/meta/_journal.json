@@ -57,6 +57,13 @@
       "when": 1797054195204,
       "tag": "0007_zone_colour_allow_empty",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797148269299,
+      "tag": "0008_final_completion_fields",
+      "breakpoints": true
     }
   ]
 }

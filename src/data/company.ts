@@ -7,7 +7,6 @@ export const company = {
   name: l("Afghan Tolo Trading Company", "شرکت تجارتی افغان طلوع", "افغان طلوع سوداګریز شرکت"),
   shortName: l("Afghan Tolo", "افغان طلوع", "افغان طلوع"),
   founded: 2004,
-  tagline: l("Quality, Trust, Health", "کیفیت، باور، سلامت", "کیفیت، باور، سلامت"),
   phone: "+93 777 281 567",
   phoneHref: "tel:+93777281567",
   whatsappHref: "https://wa.me/93777281567",
@@ -23,16 +22,8 @@ export const about: { paragraphs: L[]; mission: L; vision: L; values: L[] } = {
       "شرکت تجارتی افغان طلوع (Afghan Tolo Trading Company) یکی از شرکت‌های ثبت‌شده و دارای جواز رسمی فعالیت در افغانستان است که فعالیت تجارتی خود را در سال ۲۰۰۴ میلادی آغاز نموده است.",
       "افغان طلوع سوداګریز شرکت په افغانستان کې یو ثبت شوی او د رسمي جواز لرونکی شرکت دی چې خپل سوداګریز فعالیت یې په ۲۰۰۴ میلادي کال کې پیل کړی دی.",
     ),
-    l(
-      "Drawing on its experience, commitment, and understanding of the Afghan market, the company operates in the import and export of medicines and medical equipment, striving to provide products and services aligned with recognized standards and the needs of the country's healthcare sector.",
-      "این شرکت با تکیه بر تجربه، تعهد و شناخت نیازهای بازار افغانستان، در زمینه واردات و صادرات ادویه و تجهیزات طبی فعالیت می‌نماید و تلاش دارد محصولات و خدمات خود را مطابق معیارهای معتبر و نیازمندی‌های بخش صحت در کشور عرضه کند.",
-      "دا شرکت د تجربې، ژمنتیا او د افغانستان د بازار د اړتیاوو د پېژندنې پر بنسټ، د درملو او طبي تجهیزاتو د وارداتو او صادراتو په برخه کې فعالیت کوي او هڅه کوي خپل محصولات او خدمتونه د معتبرو معیارونو او د هېواد د روغتیا سکتور د اړتیاوو سره سم وړاندې کړي.",
-    ),
-    l(
-      "Recognizing the importance of access to quality medicines and medical equipment, Afghan Tolo continually works to establish partnerships with reputable domestic and international manufacturers, suppliers, and business partners to support the availability of reliable and standardized products.",
-      "افغان طلوع با درک اهمیت دسترسی به ادویه و تجهیزات طبی باکیفیت، همواره در تلاش است تا از طریق همکاری با تولیدکنندگان، عرضه‌کنندگان و شرکای معتبر داخلی و بین‌المللی، زمینه تأمین محصولات معیاری و قابل اعتماد را فراهم سازد.",
-      "افغان طلوع د باکیفیته درملو او طبي تجهیزاتو ته د لاسرسي د اهمیت په درک سره، تل هڅه کوي چې له معتبرو کورنیو او نړیوالو تولیدوونکو، عرضه کوونکو او شریکانو سره د همکارۍ له لارې د معیاري او د باور وړ محصولاتو د برابرولو زمینه برابره کړي.",
-    ),
+    l("Its main business is importing medicines and supplying and distributing pharmaceutical products to the healthcare sector in Afghanistan, in line with recognized standards and the needs of the country's health sector.", "فعالیت اصلی این شرکت واردات ادویه و عرضه و توزیع محصولات دوایی به بخش صحت افغانستان، مطابق معیارهای معتبر و نیازمندی‌های بخش صحت کشور است.", "د دې شرکت اصلي فعالیت د درملو واردات او د افغانستان روغتیا سکتور ته د دوایي محصولاتو عرضه او وېش دی، د معتبرو معیارونو او د هېواد د روغتیا سکتور د اړتیاوو سره سم."),
+    l("Afghan Tolo works with reputable domestic and international pharmaceutical manufacturers and suppliers to support the availability of reliable, standardized medicines. Alongside this, the company imports and supplies medical equipment within the scope of its business licence.", "افغان طلوع با تولیدکنندگان و عرضه‌کنندگان معتبر داخلی و بین‌المللی ادویه همکاری می‌کند تا زمینه تأمین ادویه معیاری و قابل اعتماد فراهم شود. در کنار آن، شرکت در چارچوب جواز تجارتی خود تجهیزات طبی را نیز وارد و عرضه می‌کند.", "افغان طلوع د درملو له معتبرو کورنیو او نړیوالو تولیدوونکو او عرضه کوونکو سره همکاري کوي تر څو د معیاري او د باور وړ درملو د برابرولو زمینه برابره شي. تر څنګ یې، شرکت د خپل سوداګریز جواز په چوکاټ کې طبي تجهیزات هم واردوي او عرضه کوي."),
   ],
   vision: l(
     "To become one of Afghanistan's trusted and reputable companies in the trade and supply of medicines and medical equipment, with a focus on quality, credibility, and the development of lasting business partnerships.",

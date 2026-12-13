@@ -30,10 +30,10 @@ export const Route = createFileRoute("/")({
   notFoundComponent: HomeLoadError,
   head: () => ({
     meta: [
-      { title: "Afghan Tolo Trading Company — Trusted Pharmaceutical Solutions" },
-      { name: "description", content: "Afghan Tolo Trading Company has imported and exported medicines and medical equipment in Afghanistan since 2004. Explore our products and partner with us." },
-      { property: "og:title", content: "Afghan Tolo Trading Company — Trusted Pharmaceutical Solutions" },
-      { property: "og:description", content: "Importing and exporting medicines and medical equipment in Afghanistan since 2004." },
+      { title: "Afghan Tolo Trading Company — Medicine Import and Distribution in Afghanistan" },
+      { name: "description", content: "Afghan Tolo Trading Company has imported, supplied and distributed medicines in Afghanistan since 2004. Explore our product catalog and cooperation options." },
+      { property: "og:title", content: "Afghan Tolo Trading Company — Medicine Import and Distribution in Afghanistan" },
+      { property: "og:description", content: "Importing, supplying and distributing medicines in Afghanistan since 2004." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

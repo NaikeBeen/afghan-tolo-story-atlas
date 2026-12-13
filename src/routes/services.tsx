@@ -11,9 +11,9 @@ export const Route = createFileRoute("/services")({
   head: () => ({
     meta: [
       { title: "Services — Afghan Tolo Trading Company" },
-      { name: "description", content: "Pharmaceutical import and export, medical equipment supply, distribution, wholesale cooperation and manufacturer partnerships in Afghanistan." },
+      { name: "description", content: "Medicine import, supply and distribution, wholesale cooperation, manufacturer partnerships and medical equipment supply in Afghanistan." },
       { property: "og:title", content: "Services — Afghan Tolo Trading Company" },
-      { property: "og:description", content: "Import, export and supply of medicines and medical equipment for Afghanistan's health sector." },
+      { property: "og:description", content: "Import, supply and distribution of medicines for Afghanistan's health sector." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -40,6 +40,7 @@ function ServicesPage() {
                 </span>
                 <span className="font-display text-3xl font-semibold text-border" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
               </div>
+              {s.additional && <p className="mt-6 -mb-4 text-xs font-bold tracking-wider text-accent-foreground uppercase">{tr(ui.services.additional)}</p>}
               <h2 className="mt-6 text-2xl font-semibold">{tr(s.title)}</h2>
               <p className="mt-3 font-semibold text-heading">{tr(s.short)}</p>
               <p className="mt-3 leading-relaxed text-muted-foreground">{tr(s.detail)}</p>

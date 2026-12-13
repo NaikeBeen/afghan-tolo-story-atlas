@@ -48,6 +48,10 @@ export interface Product {
   image?: string;
   /** How the product photo should be staged. */
   imageStage?: "white" | "black" | "photo";
+  /** Optional verified details; shown only when supplied. */
+  registration?: string;
+  storage?: L;
+  specs?: { label: L; value: L }[];
   featured: boolean;
   /** Higher = added to the catalog more recently. */
   order: number;
@@ -70,4 +74,6 @@ export interface Service {
   title: L;
   short: L;
   detail: L;
+  /** An activity beside the main business of importing and distributing medicines. */
+  additional?: boolean;
 }

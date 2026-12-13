@@ -64,11 +64,14 @@ export type Database = {
       clients: {
         Row: {
           category: string
+          country: string | null
           created_at: string
           description: NonNullable<Json>
           id: string
+          is_sample: boolean
           logo_path: string | null
           name: NonNullable<Json>
+          partnership_type: string | null
           published: boolean
           sort_order: number
           updated_at: string
@@ -77,11 +80,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           category?: string
+          country?: string | null
           created_at?: string
           description?: NonNullable<Json>
           id?: string
+          is_sample?: boolean
           logo_path?: string | null
           name?: NonNullable<Json>
+          partnership_type?: string | null
           published?: boolean
           sort_order?: number
           updated_at?: string
@@ -89,11 +95,14 @@ export type Database = {
         }
         Update: {
           category?: string
+          country?: string | null
           created_at?: string
           description?: NonNullable<Json>
           id?: string
+          is_sample?: boolean
           logo_path?: string | null
           name?: NonNullable<Json>
+          partnership_type?: string | null
           published?: boolean
           sort_order?: number
           updated_at?: string
@@ -163,6 +172,7 @@ export type Database = {
           expiry_date: string | null
           file_path: string | null
           id: string
+          is_sample: boolean
           issue_date: string | null
           issuing_authority: NonNullable<Json>
           language: string
@@ -180,6 +190,7 @@ export type Database = {
           expiry_date?: string | null
           file_path?: string | null
           id?: string
+          is_sample?: boolean
           issue_date?: string | null
           issuing_authority?: NonNullable<Json>
           language?: string
@@ -196,6 +207,7 @@ export type Database = {
           expiry_date?: string | null
           file_path?: string | null
           id?: string
+          is_sample?: boolean
           issue_date?: string | null
           issuing_authority?: NonNullable<Json>
           language?: string
@@ -460,6 +472,7 @@ export type Database = {
           created_at: string
           description: NonNullable<Json>
           event_date: string | null
+          gallery_paths: string[]
           id: string
           image_path: string | null
           location: NonNullable<Json>
@@ -475,6 +488,7 @@ export type Database = {
           created_at?: string
           description?: NonNullable<Json>
           event_date?: string | null
+          gallery_paths?: string[]
           id?: string
           image_path?: string | null
           location?: NonNullable<Json>
@@ -489,6 +503,7 @@ export type Database = {
           created_at?: string
           description?: NonNullable<Json>
           event_date?: string | null
+          gallery_paths?: string[]
           id?: string
           image_path?: string | null
           location?: NonNullable<Json>
@@ -723,6 +738,8 @@ export type Database = {
           category: string
           created_at: string
           excerpt: NonNullable<Json>
+          featured: boolean
+          gallery_paths: string[]
           id: string
           image_path: string | null
           published: boolean
@@ -739,6 +756,8 @@ export type Database = {
           category?: string
           created_at?: string
           excerpt?: NonNullable<Json>
+          featured?: boolean
+          gallery_paths?: string[]
           id?: string
           image_path?: string | null
           published?: boolean
@@ -754,6 +773,8 @@ export type Database = {
           category?: string
           created_at?: string
           excerpt?: NonNullable<Json>
+          featured?: boolean
+          gallery_paths?: string[]
           id?: string
           image_path?: string | null
           published?: boolean

@@ -56,21 +56,17 @@ export const ui = {
     name: l("Name", "نام", "نوم"),
   },
   home: {
-    eyebrow: l("Pharmaceutical trade since 2004", "تجارت ادویه از سال ۲۰۰۴", "له ۲۰۰۴ کال راهیسې د درملو سوداګري"),
+    eyebrow: l("Medicine import and distribution since 2004", "واردات و توزیع ادویه از سال ۲۰۰۴", "له ۲۰۰۴ کال راهیسې د درملو واردات او وېش"),
     title1: l("Trusted Pharmaceutical Solutions.", "راه‌حل‌های دوایی قابل اعتماد.", "د باور وړ دوایي حل لارې."),
     title2: l("A Healthier Tomorrow.", "فردایی سالم‌تر.", "یو روغ سبا."),
-    lead: l(
-      "With more than two decades of commercial experience, Afghan Tolo Trading Company is committed to quality pharmaceutical products, reliable medical supply, and lasting business partnerships.",
-      "شرکت تجارتی افغان طلوع با بیش از دو دهه تجربه تجارتی، به محصولات دوایی باکیفیت، تأمین مطمئن اقلام طبی و همکاری‌های پایدار تجارتی متعهد است.",
-      "افغان طلوع سوداګریز شرکت له دوو لسیزو څخه د زیاتې سوداګریزې تجربې سره، باکیفیته دوایي محصولاتو، د طبي توکو ډاډمن برابرولو او دوامدارو سوداګریزو همکاریو ته ژمن دی.",
-    ),
+    lead: l("Afghan Tolo Trading Company imports medicines and supplies and distributes pharmaceutical products to Afghanistan's healthcare sector, in cooperation with domestic and international manufacturers and suppliers.", "شرکت تجارتی افغان طلوع ادویه وارد می‌کند و محصولات دوایی را با همکاری تولیدکنندگان و عرضه‌کنندگان داخلی و بین‌المللی به بخش صحت افغانستان عرضه و توزیع می‌نماید.", "افغان طلوع سوداګریز شرکت درمل واردوي او دوایي محصولات د کورنیو او نړیوالو تولیدوونکو او عرضه کوونکو په همکارۍ د افغانستان روغتیا سکتور ته عرضه او وېشي."),
     partnersFrom: l("Partner manufacturers from", "تولیدکنندگان همکار از", "همکار تولیدوونکي له"),
     since: l("Since", "از سال", "له کال"),
     introEyebrow: l("Who we are", "ما کیستیم", "موږ څوک یو"),
-    introTitle: l("A licensed Afghan company linking manufacturers to the health sector", "شرکت دارای جواز افغانی، پیونددهنده تولیدکنندگان با بخش صحت", "یو جواز لرونکی افغان شرکت چې تولیدوونکي له روغتیا سکتور سره نښلوي"),
+    introTitle: l("A licensed Afghan importer and distributor of medicines", "یک شرکت افغانی دارای جواز در واردات و توزیع ادویه", "د درملو د وارداتو او وېش یو جواز لرونکی افغان شرکت"),
     highlights: [
       l("Registered and officially licensed in Afghanistan", "ثبت‌شده و دارای جواز رسمی در افغانستان", "په افغانستان کې ثبت او رسمي جواز لرونکی"),
-      l("Import and export of medicines and medical equipment", "واردات و صادرات ادویه و تجهیزات طبی", "د درملو او طبي تجهیزاتو واردات او صادرات"),
+      l("Import, supply and distribution of medicines", "واردات، عرضه و توزیع ادویه", "د درملو واردات، عرضه او وېش"),
       l("Partnerships with domestic and international manufacturers", "همکاری با تولیدکنندگان داخلی و بین‌المللی", "له کورنیو او نړیوالو تولیدوونکو سره همکاري"),
     ],
     statsFounded: l("Year established", "سال تأسیس", "د تاسیس کال"),
@@ -160,12 +156,12 @@ export const ui = {
   },
   about: {
     eyebrow: l("About us", "درباره ما", "زموږ په اړه"),
-    title: l("Two decades of trade in service of health", "دو دهه تجارت در خدمت صحت", "دوه لسیزې سوداګري د روغتیا په خدمت کې"),
+    title: l("Importing and distributing medicines since 2004", "واردات و توزیع ادویه از سال ۲۰۰۴", "له ۲۰۰۴ کال راهیسې د درملو واردات او وېش"),
     overview: l("Company overview", "معرفی شرکت", "د شرکت پېژندنه"),
     history: l("Our history", "تاریخچه ما", "زموږ تاریخچه"),
     historyItems: [
       { year: "2004", text: l("Afghan Tolo Trading Company begins its commercial activity as a registered, licensed company in Afghanistan.", "شرکت تجارتی افغان طلوع به عنوان شرکت ثبت‌شده و دارای جواز، فعالیت تجارتی خود را در افغانستان آغاز می‌کند.", "افغان طلوع سوداګریز شرکت د یوه ثبت او جواز لرونکي شرکت په توګه په افغانستان کې خپل سوداګریز فعالیت پیلوي.") },
-      { year: "", text: l("The company builds its work in the import and export of medicines and medical equipment.", "شرکت فعالیت خود را در واردات و صادرات ادویه و تجهیزات طبی توسعه می‌دهد.", "شرکت د درملو او طبي تجهیزاتو په وارداتو او صادراتو کې خپل کار پراخوي.") },
+      { year: "", text: l("The company builds its work in importing medicines and distributing them to healthcare-sector customers.", "شرکت فعالیت خود را در واردات ادویه و توزیع آن به مشتریان بخش صحت توسعه می‌دهد.", "شرکت د درملو په وارداتو او د روغتیا سکتور پېرودونکو ته د هغو په وېش کې خپل کار پراخوي.") },
       { year: "", text: l("Today Afghan Tolo presents manufacturers from Russia, Egypt and Turkey to the Afghan market and invites partners in every province.", "امروز افغان طلوع تولیدکنندگانی از روسیه، مصر و ترکیه را به بازار افغانستان معرفی می‌کند و از شرکا در هر ولایت دعوت می‌نماید.", "نن افغان طلوع د روسیې، مصر او ترکیې تولیدوونکي د افغانستان بازار ته معرفي کوي او په هر ولایت کې شریکان رابولي.") },
     ],
     today: l("Today", "امروز", "نن"),
@@ -179,8 +175,9 @@ export const ui = {
   },
   services: {
     eyebrow: l("Services", "خدمات", "خدمتونه"),
-    title: l("Import, export and supply for the health sector", "واردات، صادرات و تأمین برای بخش صحت", "د روغتیا سکتور لپاره واردات، صادرات او اکمالات"),
-    lead: l("Afghan Tolo operates in the import and export of medicines and medical equipment. These are the ways we work with partners.", "افغان طلوع در واردات و صادرات ادویه و تجهیزات طبی فعالیت دارد. این‌ها راه‌های همکاری ما با شرکا است.", "افغان طلوع د درملو او طبي تجهیزاتو په وارداتو او صادراتو کې فعالیت کوي. دا له شریکانو سره زموږ د کار لارې دي."),
+    title: l("Medicine import, supply and distribution", "واردات، عرضه و توزیع ادویه", "د درملو واردات، عرضه او وېش"),
+    lead: l("Importing and distributing medicines is our main activity. These are the ways we work with customers, manufacturers and suppliers.", "واردات و توزیع ادویه فعالیت اصلی ما است. این‌ها راه‌های همکاری ما با مشتریان، تولیدکنندگان و عرضه‌کنندگان است.", "د درملو واردات او وېش زموږ اصلي فعالیت دی. دا له پېرودونکو، تولیدوونکو او عرضه کوونکو سره زموږ د همکارۍ لارې دي."),
+    additional: l("Additional activity", "فعالیت جانبی", "اړخیز فعالیت"),
     ask: l("Ask about this service", "استعلام این خدمت", "د دې خدمت پوښتنه"),
   },
   network: {
@@ -248,7 +245,7 @@ export const ui = {
     },
   },
   footer: {
-    about: l("Importing and exporting medicines and medical equipment since 2004.", "واردات و صادرات ادویه و تجهیزات طبی از سال ۲۰۰۴.", "له ۲۰۰۴ کال راهیسې د درملو او طبي تجهیزاتو واردات او صادرات."),
+    about: l("Importing, supplying and distributing medicines in Afghanistan since 2004.", "واردات، عرضه و توزیع ادویه در افغانستان از سال ۲۰۰۴.", "له ۲۰۰۴ کال راهیسې په افغانستان کې د درملو واردات، عرضه او وېش."),
     company: l("Company", "شرکت", "شرکت"),
     catalog: l("Catalog", "کاتالوگ", "کتلاک"),
     contact: l("Contact", "تماس", "اړیکه"),
