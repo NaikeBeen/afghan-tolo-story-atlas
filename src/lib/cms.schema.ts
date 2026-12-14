@@ -14,7 +14,8 @@ export const TABLE_ORDER: Partial<Record<PublicTable, { column: string; ascendin
 
 /** Flags that must all be true before a row is shown to visitors. */
 export const VISIBLE_WHEN: Partial<Record<PublicTable, string[]>> = {
-  company_documents: ["published", "verified"],
+  // Documents also need "verified" or "sample"; readPublic adds that condition.
+  company_documents: ["published"],
   staff_members: ["published"], commercial_zones: ["published"], distribution_locations: ["published"],
   clients: ["published"], testimonials: ["published", "permission_granted"], events: ["published"],
   news_articles: ["published"], job_vacancies: ["published"], content_blocks: ["published"],

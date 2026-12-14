@@ -10,16 +10,16 @@ import { useI18n } from "./i18n";
 export type Tx = Partial<L> | null | undefined;
 
 interface Base { id: string; sort_order: number }
-export interface CompanyDocument extends Base { title: Tx; category: string; issuing_authority: Tx; issue_date: string | null; expiry_date: string | null; description: Tx; language: string; file_path: string | null }
+export interface CompanyDocument extends Base { title: Tx; category: string; issuing_authority: Tx; issue_date: string | null; expiry_date: string | null; description: Tx; language: string; file_path: string | null; is_sample: boolean }
 export interface Department extends Base { name: Tx }
 export interface StaffMember extends Base { name: Tx; job_title: Tx; department_id: string | null; parent_id: string | null; level: string; status: string; responsibilities: Tx; bio: Tx; email: string | null; phone: string | null; photo_path: string | null }
 export interface Zone extends Base { name: Tx; description: Tx; manager_name: string | null; contact: string | null; status: string; color: string | null; center_province_id: string | null }
 export interface Province extends Base { name: Tx; zone_id: string | null; status: string; representative: string | null; contact: string | null; coverage: Tx }
 export interface DistributionLocation extends Base { province_id: string | null; city: Tx; address: Tx; office_type: string; representative: string | null; manager: string | null; contact: string | null; status: string }
-export interface Client extends Base { name: Tx; category: string; description: Tx; website: string | null; logo_path: string | null }
+export interface Client extends Base { name: Tx; category: string; description: Tx; website: string | null; logo_path: string | null; country: string | null; partnership_type: string | null; is_sample: boolean }
 export interface Testimonial extends Base { author: string; position: Tx; organization: string | null; quote: Tx; photo_path: string | null }
-export interface EventItem extends Base { title: Tx; category: string; event_date: string | null; location: Tx; description: Tx; registration_info: Tx; image_path: string | null }
-export interface NewsArticle extends Base { slug: string; title: Tx; excerpt: Tx; body: Tx; category: string; author: string | null; image_path: string | null; published_at: string }
+export interface EventItem extends Base { title: Tx; category: string; event_date: string | null; location: Tx; description: Tx; registration_info: Tx; image_path: string | null; gallery_paths: string[] | null }
+export interface NewsArticle extends Base { slug: string; title: Tx; excerpt: Tx; body: Tx; category: string; author: string | null; image_path: string | null; published_at: string; gallery_paths: string[] | null; featured: boolean }
 export interface Vacancy extends Base { title: Tx; department: Tx; location: Tx; employment_type: string; description: Tx; requirements: Tx; deadline: string | null }
 export interface ContentBlock extends Base { page: string; title: Tx; body: Tx }
 export interface SiteSetting { key: string; value: string }
@@ -41,6 +41,7 @@ export async function readPublic<T extends PublicTable>(table: T, slug?: string)
   const order = TABLE_ORDER[table] ?? { column: "sort_order", ascending: true };
   let query = (supabase as unknown as SupabaseClient).from(table).select("*");
   for (const column of VISIBLE_WHEN[table] ?? []) query = query.eq(column, true);
+  if (table === "company_documents") query = query.or("verified.eq.true,is_sample.eq.true");
   if (table === "news_articles") query = query.lte("published_at", new Date().toISOString());
   if (slug) query = query.eq("slug", slug);
   const { data, error } = await query.order(order.column, { ascending: order.ascending }).limit(500).abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS)).retry(false);
@@ -66,6 +67,18 @@ export function useContent<T extends PublicTable>(table: T) {
   const query = useQuery(contentQuery(table));
   return { rows: query.data ?? [], loading: query.isPending, failed: query.isError, retry: () => void query.refetch() };
 }
+
+/** Contact details and other values the company entered in the panel; unset keys return "". */
+export function useSettings() {
+  const map = new Map(useContent("site_settings").rows.map((r) => [r.key, r.value.trim()]));
+  return (key: string) => map.get(key) ?? "";
+}
+
+/** Social networks shown on the site, in display order. */
+export const SOCIAL_KEYS = ["facebook", "instagram", "linkedin", "tiktok", "youtube"] as const;
+export const isHttps = (value: string) => /^https:\/\/[^\s]+$/.test(value);
+/** Only links to Google Maps are accepted as the office directions link. */
+export const isMapLink = (value: string) => /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)\/?[^\s]*$/.test(value);
 
 /** Picks the visitor's language, falling back to another language that has text. */
 export function useTx() {

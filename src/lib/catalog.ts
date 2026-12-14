@@ -12,6 +12,10 @@ export interface CatalogFilters {
 
 export const PAGE_SIZE = 9;
 
+/** Categories visitors see: only those holding at least one published product. */
+export const visibleCategories = <C extends { id: string }>(all: C[], list: Product[]): C[] =>
+  all.filter((c) => list.some((p) => p.category === c.id));
+
 const has = (list: string[], value: string | undefined) =>
   list.length === 0 || (value !== undefined && list.includes(value));
 

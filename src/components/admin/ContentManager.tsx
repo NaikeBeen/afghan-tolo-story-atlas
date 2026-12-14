@@ -92,6 +92,7 @@ export function ContentManager({ section }: { section: ContentSection }) {
         else if (f.kind === "bool") payload[f.name] = v === true;
         else if (f.kind === "l" || f.kind === "lt") payload[f.name] = asText(v);
         else if (f.kind === "datetime") payload[f.name] = v ? new Date(String(v)).toISOString() : new Date().toISOString();
+        else if (f.kind === "images") payload[f.name] = Array.isArray(v) ? v : [];
         else if (["date", "ref", "file", "image"].includes(f.kind)) payload[f.name] = v || null;
         else payload[f.name] = v ?? "";
       }
@@ -134,6 +135,17 @@ export function ContentManager({ section }: { section: ContentSection }) {
       );
     }
     if (f.kind === "bool") return <input id={f.name} type="checkbox" checked={v === true} onChange={(e) => set(f.name, e.target.checked)} className="size-5 accent-[var(--brand)]" />;
+    if (f.kind === "images") {
+      const paths = Array.isArray(v) ? (v as string[]) : [];
+      return (
+        <div className="space-y-2">
+          {paths.map((p) => (
+            <div key={p} className="flex items-center gap-3 text-sm"><span className="truncate text-muted-foreground" dir="ltr">{p}</span><button type="button" className="text-destructive underline" onClick={() => set(f.name, paths.filter((x) => x !== p))}>Remove</button></div>
+          ))}
+          {paths.length < 12 && <FileField key={paths.length} field={{ ...f, kind: "image" }} value="" onChange={(p) => p && set(f.name, [...paths, p])} />}
+        </div>
+      );
+    }
     if (f.kind === "file" || f.kind === "image") return <FileField field={f} value={v} onChange={(p) => set(f.name, p)} />;
     if (f.kind === "select" || f.kind === "ref") {
       return (

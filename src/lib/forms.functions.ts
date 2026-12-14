@@ -20,12 +20,12 @@ export const getPublishedMediaUrl = createServerFn({ method: "POST" })
 
 /** A short-lived link to a document, only when it is published and verified. */
 export const getDocumentUrl = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => z.object({ id: z.string().uuid() }).parse(data))
+  .inputValidator((data: unknown) => z.object({ id: z.string().uuid(), download: z.boolean().optional() }).parse(data))
   .handler(async ({ data }) => {
     const { data: doc } = await publicClient().from("company_documents").select("file_path").eq("id", data.id).maybeSingle();
     const path = doc && typeof doc["file_path"] === "string" ? doc["file_path"] : "";
     if (!path) return { url: null };
     const db = await admin();
-    const { data: signed } = await db.storage.from("private").createSignedUrl(path, 300);
+    const { data: signed } = await db.storage.from("private").createSignedUrl(path, 300, data.download ? { download: true } : undefined);
     return { url: signed?.signedUrl ?? null };
   });

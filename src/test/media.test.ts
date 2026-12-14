@@ -5,7 +5,7 @@ import { publishedMediaUrl } from "@/lib/media.server";
 function clients(visible = false, readError = false) {
   const limit = vi.fn().mockResolvedValue({ data: visible ? [{ id: "visible" }] : [], error: readError ? new Error("denied") : null });
   const eq = vi.fn().mockReturnThis();
-  const from = vi.fn(() => ({ select: () => ({ eq, limit }) }));
+  const from = vi.fn(() => ({ select: () => ({ eq, limit, contains: () => ({ eq, limit }) }) }));
   // eq chains keep the same query object, just like the storage client.
   eq.mockImplementation(() => ({ eq, limit }));
   const sign = vi.fn().mockResolvedValue({ data: { signedUrl: "https://example.test/temporary" }, error: null });
