@@ -8,7 +8,6 @@ import { Counter } from "@/components/site/Counter";
 import { Icon } from "@/components/site/icons";
 import { MedicineShowcase, showcaseProductsQuery } from "@/components/site/MedicineShowcase";
 import { NewsCard } from "@/components/site/NewsCard";
-import { ProductCard } from "@/components/site/ProductCard";
 import { Reveal } from "@/components/site/Reveal";
 import { CtaBand, LeaderMessage, SectionHeading } from "@/components/site/Sections";
 import { SunRays } from "@/components/site/SunRays";
@@ -16,6 +15,7 @@ import { categories, countries, manufacturers, products } from "@/data/catalog";
 import { about, company, leaders } from "@/data/company";
 import { pg } from "@/data/pages";
 import { productCount, ui } from "@/data/ui";
+import { visibleCategories } from "@/lib/catalog";
 import { useContent } from "@/lib/cms";
 import { useI18n } from "@/lib/i18n";
 
@@ -134,7 +134,6 @@ function Stats() {
 
 function HomePage() {
   const { tr, num } = useI18n();
-  const featured = products.filter((p) => p.featured).slice(0, 3);
   const [chairman, vice] = leaders;
   const news = useContent("news_articles").rows.slice(0, 3);
   return (
@@ -146,7 +145,6 @@ function HomePage() {
         <SectionHeading eyebrow={ui.home.introEyebrow} title={ui.home.introTitle} />
         <Reveal delay={120}>
           <p className="text-lg leading-relaxed text-foreground/85">{tr(about.paragraphs[0]!)}</p>
-          <p className="mt-4 leading-relaxed text-muted-foreground">{tr(about.paragraphs[1]!)}</p>
           <ul className="mt-7 space-y-3">
             {ui.home.highlights.map((h, i) => (
               <li key={i} className="flex gap-3 font-semibold text-heading">
@@ -181,7 +179,7 @@ function HomePage() {
         <div className="container-page">
           <SectionHeading eyebrow={ui.home.catEyebrow} title={ui.home.catTitle} />
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((c, i) => {
+            {visibleCategories(categories, products).map((c, i) => {
               const count = products.filter((p) => p.category === c.id).length;
               return (
                 <Reveal key={c.id} delay={i * 60}>
@@ -205,20 +203,6 @@ function HomePage() {
       </section>
 
       <MedicineShowcase />
-
-      <section className="container-page mt-24">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading eyebrow={ui.home.featEyebrow} title={ui.home.featTitle} />
-          <Link to="/products" className="btn btn-outline">{tr(ui.cta.allProducts)}</Link>
-        </div>
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featured.map((p, i) => (
-            <Reveal key={p.slug} delay={i * 90}>
-              <ProductCard product={p} />
-            </Reveal>
-          ))}
-        </div>
-      </section>
 
       <section className="container-page mt-24 grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
         <SectionHeading eyebrow={ui.home.whyEyebrow} title={ui.home.whyTitle} lead={about.mission} className="lg:sticky lg:top-28 lg:self-start" />

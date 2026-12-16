@@ -5,6 +5,7 @@ import { CompareButton, ProductCard, ProductChips, ProductImage } from "@/compon
 import { SunRays } from "@/components/site/SunRays";
 import { Reveal } from "@/components/site/Reveal";
 import { countries, getCategory, getManufacturer, products } from "@/data/catalog";
+import { fx } from "@/data/extra";
 import { company } from "@/data/company";
 import { ui } from "@/data/ui";
 import { fetchProduct } from "@/lib/api";
@@ -97,6 +98,9 @@ function ProductPage() {
     { label: tr(ui.field.form), value: tr(product.formLabel) },
     { label: tr(ui.field.code), value: product.code, ltr: true },
     { label: tr(ui.field.importedBy), value: tr(company.name) },
+    ...(product.registration ? [{ label: tr(fx.catalog.registration), value: product.registration, ltr: true }] : []),
+    ...(product.storage ? [{ label: tr(fx.catalog.storage), value: tr(product.storage) }] : []),
+    ...(product.specs ?? []).map((spec) => ({ label: tr(spec.label), value: tr(spec.value) })),
   ];
 
   return (

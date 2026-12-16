@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { EmptyState, LoadError, LoadingCards, inputClass } from "@/components/site/Cms";
+import { SearchableSelect } from "@/components/site/SearchableSelect";
 import { NewsCard } from "@/components/site/NewsCard";
 import { Reveal } from "@/components/site/Reveal";
 import { PageHero } from "@/components/site/Sections";
@@ -18,7 +19,8 @@ export const Route = createFileRoute("/news/")({
 function NewsPage() {
   const { tr } = useI18n();
   const tx = useTx();
-  const { rows, loading, failed, retry } = useContent("news_articles");
+  const { rows: loaded, loading, failed, retry } = useContent("news_articles");
+  const rows = [...loaded].sort((a, b) => Number(b.featured) - Number(a.featured) || b.published_at.localeCompare(a.published_at));
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
   const needle = q.trim().toLowerCase();
@@ -34,10 +36,16 @@ function NewsPage() {
               <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr(pg.common.search)} className={`${inputClass} ps-12`} />
             </label>
-            <select aria-label={tr(pg.partners.category)} value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
-              <option value="">{tr(pg.common.all)}</option>
-              {[...new Set(rows.map((a) => a.category))].map((c) => <option key={c} value={c}>{tr(pg.news.categories[c] ?? pg.news.categories["company"]!)}</option>)}
-            </select>
+            <SearchableSelect
+              label={tr(pg.partners.category)}
+              value={category}
+              onValueChange={setCategory}
+              placeholder={tr(pg.common.all)}
+              searchPlaceholder={tr(pg.common.search)}
+              emptyText={tr(pg.common.noResults)}
+              allowEmpty
+              options={[...new Set(rows.map((article) => article.category))].map((item) => ({ value: item, label: tr(pg.news.categories[item] ?? pg.news.categories["company"]!) }))}
+            />
           </div>
         )}
         {loading ? (

@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { inputClass } from "@/components/site/Cms";
+import { SearchableSelect } from "@/components/site/SearchableSelect";
 import { db, useAdmin } from "@/lib/admin-auth";
 import { canManage, canView, ROLE_LABELS, ROLES, type Role } from "@/lib/admin-config";
 
@@ -85,9 +86,7 @@ function UsersPage() {
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Enter their email and role. When they create an account with that email on this page's sign-in screen, the role is assigned automatically.</p>
           <form className="mt-4 grid gap-3 sm:grid-cols-[1fr_16rem_auto]" onSubmit={(e) => { e.preventDefault(); invite.mutate(); }}>
             <input type="email" required dir="ltr" placeholder="name@afghantolo.com" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} aria-label="Email" />
-            <select value={role} onChange={(e) => setRole(e.target.value as Role)} className={inputClass} aria-label="Role">
-              {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
-            </select>
+            <SearchableSelect label="Role" value={role} onValueChange={(next) => setRole(next as Role)} options={ROLES.map((item) => ({ value: item, label: ROLE_LABELS[item] }))} />
             <button type="submit" className="btn btn-brand" disabled={invite.isPending}>Invite</button>
           </form>
           <ul className="mt-4 divide-y rounded-3xl border bg-card px-5 text-sm shadow-soft">

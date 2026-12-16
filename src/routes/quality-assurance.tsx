@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { DynamicForm } from "@/components/site/DynamicForm";
+import { Badge } from "@/components/site/Cms";
 import { Reveal } from "@/components/site/Reveal";
 import { PageHero, SectionHeading } from "@/components/site/Sections";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { qualitySteps } from "@/data/company";
+import { fx } from "@/data/extra";
 import { pg } from "@/data/pages";
 import { useContent, useTx } from "@/lib/cms";
 import { useI18n } from "@/lib/i18n";
@@ -24,6 +26,7 @@ function QualityPage() {
       <PageHero eyebrow={pg.quality.eyebrow} title={pg.quality.title} lead={pg.quality.lead} />
       <section className="container-page mt-20">
         <SectionHeading title={pg.quality.approach} />
+        <p className="mt-6 max-w-3xl leading-relaxed text-muted-foreground">{tr(fx.quality.note)}</p>
         <ol className="mt-10 grid gap-4 md:grid-cols-2">
           {qualitySteps.map((s, i) => (
             <Reveal key={i} delay={(i % 2) * 80}>
@@ -42,7 +45,16 @@ function QualityPage() {
       <section className="mt-20 border-y bg-surface py-20">
         <div className="container-page">
           <SectionHeading title={pg.quality.more} />
-          {blocks.length > 0 ? (
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            {fx.quality.areas.map((area) => (
+              <article key={area.title.en} className="rounded-3xl border bg-card p-6 shadow-soft">
+                <Badge tone={area.pending ? "muted" : "good"}>{tr(area.pending ? fx.quality.pending : fx.quality.current)}</Badge>
+                <h3 className="mt-4 text-xl font-semibold">{tr(area.title)}</h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{tr(area.text)}</p>
+              </article>
+            ))}
+          </div>
+          {blocks.length > 0 && (
             <div className="mt-10 grid gap-4 md:grid-cols-2">
               {blocks.map((b) => (
                 <article key={b.id} className="rounded-3xl border bg-card p-6 shadow-soft">
@@ -52,14 +64,13 @@ function QualityPage() {
                 </article>
               ))}
             </div>
-          ) : (
-            <p className="mt-8 max-w-3xl rounded-3xl border border-dashed bg-card p-6 leading-relaxed text-muted-foreground">{tr(pg.quality.pending)}</p>
           )}
         </div>
       </section>
 
       <section id="report" className="container-page mt-20 scroll-mt-28">
         <SectionHeading title={pg.quality.reportTitle} lead={pg.quality.reportLead} />
+        <p className="mt-6 max-w-3xl leading-relaxed text-muted-foreground">{tr(fx.quality.reportIntro)}</p>
         <Tabs defaultValue="complaint" className="mt-10">
           <TabsList className="h-auto flex-wrap justify-start gap-2 rounded-2xl bg-surface p-2">
             <TabsTrigger value="complaint" className="min-h-11 rounded-xl px-4">{tr(pg.quality.tabComplaint)}</TabsTrigger>

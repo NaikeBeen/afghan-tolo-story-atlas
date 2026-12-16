@@ -8,6 +8,7 @@ import { MAX_FILES, MAX_UPLOAD_BYTES, UPLOAD_TYPES, formDef, formSchema, type Fo
 import { useI18n } from "@/lib/i18n";
 import { submitPublicForm, uploadAttachment } from "@/lib/submit";
 import { inputClass } from "./Cms";
+import { SearchableSelect } from "./SearchableSelect";
 
 interface Attached { name: string; path: string }
 
@@ -98,13 +99,22 @@ export function DynamicForm({ form, preset, refId }: { form: FormId; preset?: Re
     };
     if (field.type === "textarea") return <textarea rows={4} {...common} />;
     if (field.type === "select" || field.type === "province" || field.type === "product") {
+      const options =
+        field.type === "select" ? (field.options ?? []).map((option) => ({ value: option.value, label: tr(option.label) }))
+        : field.type === "province" ? PROVINCES.map((province) => ({ value: province.id, label: tr(province.name) }))
+        : products.map((product) => ({ value: product.name, label: product.name }));
       return (
-        <select {...common}>
-          <option value="">{tr(pg.form.choose)}</option>
-          {field.type === "select" && field.options?.map((o) => <option key={o.value} value={o.value}>{tr(o.label)}</option>)}
-          {field.type === "province" && PROVINCES.map((p) => <option key={p.id} value={p.id}>{tr(p.name)}</option>)}
-          {field.type === "product" && products.map((p) => <option key={p.slug} value={p.name}>{p.name}</option>)}
-        </select>
+        <SearchableSelect
+          id={id(field.name)}
+          value={values[field.name] ?? ""}
+          onValueChange={(next) => setValues((current) => ({ ...current, [field.name]: next }))}
+          options={options}
+          placeholder={tr(pg.form.choose)}
+          searchPlaceholder={tr(pg.common.search)}
+          emptyText={tr(pg.common.noResults)}
+          allowEmpty
+          invalid={bad.has(field.name)}
+        />
       );
     }
     const ltr = field.type === "email" || field.type === "tel";

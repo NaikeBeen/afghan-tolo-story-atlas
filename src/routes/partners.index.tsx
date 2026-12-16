@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
-import { inputClass } from "@/components/site/Cms";
+import { SearchableSelect } from "@/components/site/SearchableSelect";
 import { Reveal } from "@/components/site/Reveal";
 import { PageHero } from "@/components/site/Sections";
 import { categories, countries, manufacturers, productsByManufacturer } from "@/data/catalog";
@@ -27,14 +27,26 @@ function PartnersPage() {
       <PageHero eyebrow={pg.partners.eyebrow} title={pg.partners.title} lead={pg.partners.lead} />
       <section className="container-page mt-16">
         <div className="grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
-          <select aria-label={tr(pg.partners.country)} value={country} onChange={(e) => setCountry(e.target.value)} className={inputClass}>
-            <option value="">{tr(pg.partners.country)}: {tr(pg.common.all)}</option>
-            {usedCountries.map((c) => <option key={c} value={c}>{tr(countries[c])}</option>)}
-          </select>
-          <select aria-label={tr(pg.partners.category)} value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
-            <option value="">{tr(pg.partners.category)}: {tr(pg.common.all)}</option>
-            {usedCategories.map((c) => <option key={c.id} value={c.id}>{tr(c.name)}</option>)}
-          </select>
+          <SearchableSelect
+            label={tr(pg.partners.country)}
+            value={country}
+            onValueChange={setCountry}
+            placeholder={`${tr(pg.partners.country)}: ${tr(pg.common.all)}`}
+            searchPlaceholder={tr(pg.common.search)}
+            emptyText={tr(pg.common.noResults)}
+            allowEmpty
+            options={usedCountries.map((item) => ({ value: item, label: tr(countries[item]) }))}
+          />
+          <SearchableSelect
+            label={tr(pg.partners.category)}
+            value={category}
+            onValueChange={setCategory}
+            placeholder={`${tr(pg.partners.category)}: ${tr(pg.common.all)}`}
+            searchPlaceholder={tr(pg.common.search)}
+            emptyText={tr(pg.common.noResults)}
+            allowEmpty
+            options={usedCategories.map((item) => ({ value: item.id, label: tr(item.name) }))}
+          />
         </div>
         {shown.length === 0 && <p className="py-12 text-center text-muted-foreground">{tr(pg.common.noResults)}</p>}
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">

@@ -3,6 +3,7 @@ import { Download, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge, inputClass } from "@/components/site/Cms";
+import { SearchableSelect } from "@/components/site/SearchableSelect";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { db, useAdmin } from "@/lib/admin-auth";
 import { canManage, humanize, type InboxSection } from "@/lib/admin-config";
@@ -72,10 +73,15 @@ export function InboxManager({ section }: { section: InboxSection }) {
         <h1 className="text-3xl font-semibold">{section.title}</h1>
         <div className="flex flex-wrap gap-3">
           <input type="search" aria-label="Search submissions" placeholder="Search name, reference, email…" value={q} onChange={(e) => setQ(e.target.value)} className={`${inputClass} w-full sm:w-64`} />
-          <select aria-label="Status" value={filter} onChange={(e) => setFilter(e.target.value)} className={`${inputClass} w-auto`}>
-            <option value="">All statuses</option>
-            {section.statuses.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}
-          </select>
+          <SearchableSelect
+            label="Status"
+            className="w-auto sm:w-56"
+            value={filter}
+            onValueChange={setFilter}
+            placeholder="All statuses"
+            allowEmpty
+            options={section.statuses.map((status) => ({ value: status, label: humanize(status) }))}
+          />
           <button type="button" className="btn btn-outline" onClick={exportCsv} disabled={!list.data?.length}><Download className="size-4" aria-hidden="true" />Export</button>
         </div>
       </div>
@@ -134,9 +140,7 @@ export function InboxManager({ section }: { section: InboxSection }) {
               <form className="space-y-4 border-t pt-5" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block text-sm font-semibold text-heading">Status
-                    <select value={str(open["status"])} disabled={!editable} onChange={(e) => setOpen({ ...open, status: e.target.value })} className={`${inputClass} mt-1.5`}>
-                      {section.statuses.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}
-                    </select>
+                    <SearchableSelect className="mt-1.5" value={str(open["status"])} disabled={!editable} onValueChange={(status) => setOpen({ ...open, status })} options={section.statuses.map((status) => ({ value: status, label: humanize(status) }))} />
                   </label>
                   <label className="block text-sm font-semibold text-heading">Responsible staff
                     <input value={str(open["assigned_to"])} disabled={!editable} onChange={(e) => setOpen({ ...open, assigned_to: e.target.value })} className={`${inputClass} mt-1.5`} />

@@ -2,12 +2,14 @@ import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, Clock, Globe, Link2, Loader2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
+import { SearchableSelect } from "@/components/site/SearchableSelect";
 import { PageHero } from "@/components/site/Sections";
 import { products } from "@/data/catalog";
 import { company } from "@/data/company";
-import { l, type L } from "@/data/types";
+import { fx } from "@/data/extra";
+import type { L } from "@/data/types";
 import { ui } from "@/data/ui";
-import { useContent } from "@/lib/cms";
+import { isMapLink, useContent } from "@/lib/cms";
 import { contactSchema, INQUIRY_TYPES } from "@/lib/contact.schema";
 import { useI18n } from "@/lib/i18n";
 import { submitPublicForm } from "@/lib/submit";
@@ -94,7 +96,10 @@ function ContactPage() {
   const settings = new Map(useContent("site_settings").rows.map((r) => [r.key, r.value.trim()]));
   const setting = (key: string) => settings.get(key) ?? "";
   const plain = (text: string) => ({ en: text, fa: text, ps: text });
-  const socials = ["facebook", "instagram", "tiktok", "youtube", "linkedin"].filter((k) => /^https:\/\//.test(setting(k)));
+  const socialKeys = ["facebook", "instagram", "linkedin", "tiktok"] as const;
+  const extraSocials = ["youtube"].filter((k) => /^https:\/\//.test(setting(k)));
+  const mapUrl = setting("map_url");
+  const embed = /\/maps\/embed|output=embed/.test(mapUrl) ? mapUrl : "";
 
   const details = [
     { icon: Phone, label: ui.contact.phone, value: company.phone, href: company.phoneHref, ltr: true },
@@ -102,11 +107,17 @@ function ContactPage() {
     { icon: Mail, label: ui.contact.email, value: company.email, href: `mailto:${company.email}`, ltr: true },
     { icon: Globe, label: ui.contact.website, value: company.website, href: `https://${company.website}`, ltr: true },
     { icon: MapPin, label: ui.contact.address, value: setting("address") || tr(company.address), ltr: false },
+    ...(!setting("address") ? [{ icon: MapPin, label: fx.contact.exact, value: tr(fx.contact.pending), ltr: false }] : []),
     ...(setting("phone_2") ? [{ icon: Phone, label: ui.contact.phone, value: setting("phone_2"), href: `tel:${setting("phone_2").replace(/[^+\d]/g, "")}`, ltr: true }] : []),
     ...(setting("email_2") ? [{ icon: Mail, label: ui.contact.email, value: setting("email_2"), href: `mailto:${setting("email_2")}`, ltr: true }] : []),
     ...(/^\+?\d[\d ]{6,}$/.test(setting("whatsapp")) ? [{ icon: MessageCircle, label: ui.contact.whatsapp, value: setting("whatsapp"), href: `https://wa.me/${setting("whatsapp").replace(/\D/g, "")}`, ltr: true }] : []),
-    ...(setting("business_hours") ? [{ icon: Clock, label: l("Business hours", "ساعات کاری", "کاري ساعتونه"), value: setting("business_hours"), ltr: false }] : []),
-    ...socials.map((k) => ({ icon: Link2, label: plain(k.charAt(0).toUpperCase() + k.slice(1)), value: setting(k).replace(/^https:\/\/(www\.)?/, ""), href: setting(k), ltr: true })),
+    { icon: Clock, label: fx.contact.hours, value: setting("business_hours") || tr(fx.contact.pending), ltr: false },
+    ...socialKeys.map((k) => {
+      const url = setting(k);
+      const ready = /^https:\/\//.test(url);
+      return { icon: Link2, label: plain(k.charAt(0).toUpperCase() + k.slice(1)), value: ready ? url.replace(/^https:\/\/(www\.)?/, "") : tr(fx.contact.pending), ...(ready ? { href: url } : {}), ltr: true };
+    }),
+    ...extraSocials.map((k) => ({ icon: Link2, label: plain(k.charAt(0).toUpperCase() + k.slice(1)), value: setting(k).replace(/^https:\/\/(www\.)?/, ""), href: setting(k), ltr: true })),
   ];
 
   const err = (key: keyof typeof errors) => {
@@ -138,6 +149,12 @@ function ContactPage() {
               <div key={d.label.en + d.value} className={cls}>{body}</div>
             );
           })}
+          {isMapLink(mapUrl) && (
+            <div className="rounded-3xl border bg-card p-5 shadow-soft">
+              <a href={mapUrl} target="_blank" rel="noreferrer" className="btn btn-outline">{tr(fx.contact.directions)}</a>
+              {embed && <iframe title={tr(fx.contact.office)} src={embed} className="mt-4 h-64 w-full rounded-2xl border" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
+            </div>
+          )}
         </div>
 
         <div className="rounded-[2rem] border bg-card p-6 shadow-soft md:p-10">
@@ -186,11 +203,15 @@ function ContactPage() {
                 </div>
                 <div>
                   <label htmlFor="inquiryType" className="text-sm font-semibold text-heading">{tr(ui.contact.inquiryType)}</label>
-                  <select id="inquiryType" value={form.inquiryType} onChange={(e) => setForm((f) => ({ ...f, inquiryType: isInquiryType(e.target.value) ? e.target.value : "general" }))} className={fieldClass}>
-                    {INQUIRY_TYPES.map((t) => (
-                      <option key={t} value={t}>{tr(ui.contact.types[t])}</option>
-                    ))}
-                  </select>
+                  <SearchableSelect
+                    id="inquiryType"
+                    className={fieldClass}
+                    value={form.inquiryType}
+                    onValueChange={(inquiryType) => setForm((current) => ({ ...current, inquiryType: isInquiryType(inquiryType) ? inquiryType : "general" }))}
+                    options={INQUIRY_TYPES.map((type) => ({ value: type, label: tr(ui.contact.types[type]) }))}
+                    searchPlaceholder={tr(pg.common.search)}
+                    emptyText={tr(pg.common.noResults)}
+                  />
                 </div>
                 <div>
                   <label htmlFor="subject" className="text-sm font-semibold text-heading">{tr(ui.contact.subject)}</label>

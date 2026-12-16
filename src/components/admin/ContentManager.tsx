@@ -3,6 +3,7 @@ import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { inputClass } from "@/components/site/Cms";
+import { SearchableSelect } from "@/components/site/SearchableSelect";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { db, useAdmin } from "@/lib/admin-auth";
 import { canManage, humanize, type ContentSection, type Field } from "@/lib/admin-config";
@@ -148,12 +149,19 @@ export function ContentManager({ section }: { section: ContentSection }) {
     }
     if (f.kind === "file" || f.kind === "image") return <FileField field={f} value={v} onChange={(p) => set(f.name, p)} />;
     if (f.kind === "select" || f.kind === "ref") {
+      const options = f.kind === "select"
+        ? (f.options ?? []).map((option) => ({ value: option, label: humanize(option) }))
+        : refRows(f).filter((row) => row["id"] !== original?.["id"]).map((row) => ({ value: String(row["id"]), label: display(row[f.ref?.label ?? "id"]) }));
       return (
-        <select id={f.name} value={typeof v === "string" ? v : ""} onChange={(e) => set(f.name, e.target.value)} className={inputClass} disabled={original !== null && f.name === section.pk}>
-          <option value="">—</option>
-          {f.kind === "select" && f.options?.map((o) => <option key={o} value={o}>{humanize(o)}</option>)}
-          {f.kind === "ref" && refRows(f).filter((r) => r["id"] !== original?.["id"]).map((r) => <option key={String(r["id"])} value={String(r["id"])}>{display(r[f.ref?.label ?? "id"])}</option>)}
-        </select>
+        <SearchableSelect
+          id={f.name}
+          value={typeof v === "string" ? v : ""}
+          onValueChange={(next) => set(f.name, next)}
+          options={options}
+          placeholder="—"
+          allowEmpty
+          disabled={original !== null && f.name === section.pk}
+        />
       );
     }
     if (f.kind === "long") return <textarea id={f.name} rows={3} value={typeof v === "string" ? v : ""} onChange={(e) => set(f.name, e.target.value)} className={inputClass} />;

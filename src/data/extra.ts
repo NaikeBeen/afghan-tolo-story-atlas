@@ -31,6 +31,13 @@ export const fx = {
   clients: {
     demo: l("Demonstration partner", "شریک نمونه", "نمونه‌یي شریک"),
     demoNote: l("Entries marked as demonstration partners are samples that show the layout. They are not customers or partners of the company and will be replaced before publication.", "مواردی که با عنوان شریک نمونه نشانی شده‌اند، صرفاً برای نمایش شکل صفحه است. این‌ها مشتری یا شریک شرکت نیستند و پیش از نشر جایگزین می‌شوند.", "هغه موارد چې د نمونه‌یي شریک په نوم نښه شوي، یوازې د پاڼې د بڼې د ښودلو لپاره دي. دا د شرکت پېرودونکي یا شریکان نه دي او له خپرېدو مخکې به بدل شي."),
+    replace: l("Sample — replace before publication", "نمونه — پیش از نشر جایگزین شود", "نمونه — له خپرېدو مخکې بدل شي"),
+    samples: [
+      { category: "manufacturer", name: l("Demonstration Manufacturer", "تولیدکننده نمونه", "نمونه‌یي تولیدوونکی"), text: l("Layout sample for a manufacturer profile. Not a partner of Afghan Tolo.", "نمونه چیدمان پروفایل تولیدکننده. شریک افغان طلوع نیست.", "د تولیدوونکي د پروفایل بڼه. د افغان طلوع شریک نه دی.") },
+      { category: "supplier", name: l("Demonstration Supplier", "عرضه‌کننده نمونه", "نمونه‌یي عرضه کوونکی"), text: l("Layout sample for an international supplier. Not a supplier to Afghan Tolo.", "نمونه چیدمان عرضه‌کننده بین‌المللی. عرضه‌کننده افغان طلوع نیست.", "د نړیوال عرضه کوونکي بڼه. د افغان طلوع عرضه کوونکی نه دی.") },
+      { category: "hospital", name: l("Demonstration Hospital", "شفاخانه نمونه", "نمونه‌یي روغتون"), text: l("Layout sample for a hospital profile. Not a customer of Afghan Tolo.", "نمونه چیدمان پروفایل شفاخانه. مشتری افغان طلوع نیست.", "د روغتون د پروفایل بڼه. د افغان طلوع پېرودونکی نه دی.") },
+      { category: "pharmacy", name: l("Demonstration Pharmacy", "دواخانه نمونه", "نمونه‌یي درملتون"), text: l("Layout sample for a pharmacy profile. Not a customer of Afghan Tolo.", "نمونه چیدمان پروفایل دواخانه. مشتری افغان طلوع نیست.", "د درملتون د پروفایل بڼه. د افغان طلوع پېرودونکی نه دی.") },
+    ],
     country: l("Country", "کشور", "هېواد"),
     partnership: l("Partnership type", "نوع همکاری", "د همکارۍ ډول"),
     categories: {
@@ -52,6 +59,7 @@ export const fx = {
     pending: l("Information will be updated", "معلومات به‌روز خواهد شد", "معلومات به تازه شي"),
     directions: l("Get directions", "مسیریابی", "لارښوونه ترلاسه کړئ"),
     office: l("Central office", "دفتر مرکزی", "مرکزي دفتر"),
+    exact: l("Exact office address", "آدرس دقیق دفتر", "د دفتر دقیقه پته"),
   },
   sci: {
     typesTitle: l("Our medical and scientific activities", "فعالیت‌های طبی و علمی ما", "زموږ طبي او علمي فعالیتونه"),

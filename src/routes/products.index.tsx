@@ -1,5 +1,5 @@
 import { createFileRoute, stripSearchParams, type SearchSchemaInput } from "@tanstack/react-router";
-import { Search, SlidersHorizontal, X, type LucideIcon } from "lucide-react";
+import { Download, Loader2, Search, SlidersHorizontal, X, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { ProductCard } from "@/components/site/ProductCard";
 import { AllIcon, categoryIcons, countryCodes, formIcons } from "@/components/site/catalogIcons";
@@ -7,9 +7,11 @@ import { SunRays } from "@/components/site/SunRays";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { categories, countries, forms, manufacturers } from "@/data/catalog";
-import type { CountryId, FormId, L } from "@/data/types";
+import { fx } from "@/data/extra";
+import type { CountryId, FormId, L, Product } from "@/data/types";
 import { fill, productCount, ui } from "@/data/ui";
 import { fetchProducts } from "@/lib/api";
+import { buildCatalogPdf, openPdf } from "@/lib/catalog-pdf";
 import { filterProducts, PAGE_SIZE } from "@/lib/catalog";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -73,6 +75,35 @@ const panelGroups: Group[] = [
 ];
 const groups: Group[] = [categoryGroup, ...panelGroups];
 
+function CatalogDownload({ items }: { items: Product[] }) {
+  const { tr } = useI18n();
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  if (items.length === 0) return <p className="mt-6 text-sm text-ink-muted">{tr(fx.catalog.none)}</p>;
+  return (
+    <div className="mt-8 flex animate-rise flex-wrap items-center gap-3" style={{ "--delay": "220ms" } as React.CSSProperties}>
+      <button
+        type="button"
+        className="btn btn-brand"
+        disabled={state === "busy"}
+        onClick={() => {
+          setState("busy");
+          void buildCatalogPdf(items)
+            .then((bytes) => {
+              openPdf(bytes, "afghan-tolo-product-catalog.pdf", true);
+              setState("idle");
+            })
+            .catch(() => setState("error"));
+        }}
+      >
+        {state === "busy" ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
+        {tr(state === "busy" ? fx.catalog.preparing : fx.catalog.download)}
+      </button>
+      <span className="text-sm text-ink-muted">{tr(fx.catalog.pdfNote)}</span>
+      {state === "error" && <p role="alert" className="w-full text-sm font-medium text-brand">{tr(fx.catalog.failed)}</p>}
+    </div>
+  );
+}
+
 function ProductsPage() {
   const { tr, num } = useI18n();
   const all = Route.useLoaderData();
@@ -122,7 +153,7 @@ function ProductsPage() {
       Icon: categoryIcons[c.id],
       items: inAnyCategory.filter((p) => p.category === c.id),
       active: search.category.includes(c.id),
-    })),
+    })).filter((tile) => tile.id === null || tile.items.length > 0 || tile.active),
   ];
 
   const filterPanel = (
@@ -177,6 +208,7 @@ function ProductsPage() {
           <p className="mt-5 max-w-2xl animate-rise text-lg leading-relaxed text-ink-muted" style={{ "--delay": "160ms" } as React.CSSProperties}>
             {tr(ui.catalog.lead)}
           </p>
+          <CatalogDownload items={all} />
         </div>
       </section>
 

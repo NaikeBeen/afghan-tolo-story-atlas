@@ -98,6 +98,7 @@ export const pg = {
     moreSoon: l("Further organizational information will be published after management approval.", "معلومات بیشتر تشکیلاتی پس از منظوری مدیریت نشر خواهد شد.", "نور تشکیلاتي معلومات به د مدیریت له منظورۍ وروسته خپاره شي."),
     statusNotes: {
       active: l("Operational and occupied positions", "بست‌های فعال و دارای کارمند", "فعال او ډک بستونه"),
+      listed: l("Position listed — employee information pending", "بست درج‌شده — معلومات کارمند در انتظار", "درج شوی بست — د کارکوونکي معلومات په تمه"),
       vacant: l("Approved positions with no assigned employee", "بست‌های منظورشده بدون کارمند", "منظور شوي بستونه چې کارکوونکی نه لري"),
       planned: l("Positions planned for future recruitment", "بست‌های پلان‌شده برای استخدام آینده", "د راتلونکي ګمارنې لپاره پلان شوي بستونه"),
     } as Record<string, L>,
@@ -105,6 +106,7 @@ export const pg = {
     collapse: l("Hide team", "پنهان کردن تیم", "ټیم پټ کړئ"),
     status: {
       active: l("Active", "فعال", "فعال"),
+      listed: l("Information pending", "معلومات در انتظار", "معلومات په تمه"),
       planned: l("Planned position", "بست پلان‌شده", "پلان شوی بست"),
       vacant: l("Vacant", "خالی", "خالي"),
     } as Record<string, L>,
@@ -272,8 +274,10 @@ export const pg = {
     requestText: l("Healthcare professionals can request approved product documentation. This site does not give medical advice.", "کارمندان صحی می‌توانند اسناد تأییدشده محصول را درخواست کنند. این سایت مشوره طبی نمی‌دهد.", "روغتیايي کارکوونکي کولای شي د محصول تایید شوي اسناد وغواړي. دا سایټ طبي مشوره نه ورکوي."),
     requestCta: l("Request information", "درخواست معلومات", "معلومات وغواړئ"),
     categories: {
-      meeting: l("Scientific meeting", "ملاقات علمی", "علمي ناسته"),
-      seminar: l("Medical seminar", "سمینار طبی", "طبي سیمینار"),
+      meeting: l("Medical and scientific meetings", "ملاقات‌های طبی و علمی", "طبي او علمي ناستې"),
+      seminar: l("Scientific seminars", "سمینارهای علمی", "علمي سیمینارونه"),
+      cooperation: l("Healthcare sector cooperation", "همکاری با بخش صحت", "له روغتیا سکتور سره همکاري"),
+      activity: l("Company activities", "فعالیت‌های شرکت", "د شرکت فعالیتونه"),
       conference: l("Conference", "کنفرانس", "کنفرانس"),
       education: l("Professional education", "آموزش مسلکی", "مسلکي روزنه"),
       product_session: l("Product information session", "جلسه معرفی محصول", "د محصول د معرفۍ ناسته"),
